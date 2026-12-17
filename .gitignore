@@ -1,0 +1,45 @@
+# Rust build output
+target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Lean 4 / Lake build output
+.lake/
+build/
+lake-packages/
+*.olean
+*.ilean
+*.trace
+lake-manifest.json.bak
+
+# Export tool scratch output
+exports/
+*.export.json
+
+# Coverage and profiling
+*.profraw
+*.profdata
+coverage/
+tarpaulin-report.*
+flamegraph.svg
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs
+*.log

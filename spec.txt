@@ -1,0 +1,80 @@
+Design Specification: tpt-mathlib
+Repository: tpt-solutions/tpt-mathlib
+Maintainer: TPT Solutions
+License: MIT OR Apache-2.0 (Dual-licensed for maximum ecosystem adoption)
+Status: Proposed / Phase 1 Planning
+1. Executive Summary
+tpt-mathlib is a pure-Rust, vertically integrated toolkit that treats formal mathematics (e.g., Lean’s Mathlib) as a compilation source rather than a destination. It ingests formal mathematical specifications and emits verified, production-grade Rust code, tooling, and FFI bridges. By combining a canonical intermediate representation (IR) with a self-contained SMT solver and agentic parsing, it closes the gap between high-level mathematical proofs and high-performance, supply-chain-secure systems.
+2. Purpose
+To provide a unified, Rust-native pipeline that:
+Parses and indexes formal mathematical theorems and definitions.
+Automatically discharges linear arithmetic and boundary constraints.
+Generates verified Rust wrappers and FFI boundaries with strict requires/ensures contracts.
+Provides modern, high-performance developer tooling for navigating and verifying formal mathematics.
+Maps formal mathematical guarantees directly to machine learning and scientific computing primitives.
+3. Why This Is Needed (The Problem Statement)
+Current formal methods and scientific computing stacks suffer from critical friction points that tpt-mathlib is designed to solve:
+Ecosystem Lock-in & The FFI Gap: Mathlib’s theorems are incredibly valuable, but they are "trapped" in Lean. Translating a verified theorem into a production Rust or Go system currently requires manual, error-prone rewriting, nullifying the verification guarantee at the boundary.
+Supply Chain & Licensing Risk: Relying on external, heavy-weight SMT solvers (like Z3) or unverified Python ML stacks (like PyTorch/scikit-learn) introduces unacceptable supply chain vulnerabilities and licensing complexity for critical infrastructure.
+Tooling Bottlenecks: Existing proof-assistant tooling is resource-heavy, slow on large repositories, and lacks modern developer ergonomics (e.g., semantic search, parallel proof checking, intuitive dependency visualization).
+The Auto-Formalization Chasm: Writing formal specifications by hand is a major barrier to entry. There is a lack of robust, automated pipelines to translate natural language (LaTeX) or mainstream code (Python docstrings) into formally verified, bounded Rust implementations.
+4. Core Design Principles
+Strict Dependency Hygiene: Zero Apache-licensed dependencies. Inbound crates must be MIT, BSD, Zlib, or zero-dependency.
+Vertical Integration: Pure Rust replacements for every layer of the stack. No reliance on external Python processes or external SMT solvers.
+Contract-First Design: Every generated artifact carries explicit requires/ensures contracts, verifiable by the integrated solver.
+Composability: The workspace is modular. Each crate can be used independently or composed into a full end-to-end pipeline.
+5. Architecture & Workspace Layout
+tpt-mathlib/
+├── Cargo.toml                    # Workspace root (resolver = "2")
+├── README.md
+├── LICENSE-MIT
+├── LICENSE-APACHE
+├── crates/
+│   ├── tpt-mathlib-core/         # Shared types, proof-term IR, theorem index
+│   ├── tpt-mathlib-smt/          # QF_LRA constraint bridge (Fourier-Motzkin)
+│   ├── tpt-mathlib-tools/        # Semantic search, parallel checker, dep-graph viz
+│   ├── tpt-mathlib-ffi/          # Lean theorem → Rust FFI wrapper generator
+│   ├── tpt-mathlib-agent/        # Agentic auto-formalization (Static + LLM)
+│   └── tpt-mathlib-ml/           # ML-algorithm verification mappings
+└── tests/
+    └── integration/              # End-to-end pipeline tests
+
+Crate Responsibilities
+Crate
+Responsibility
+Key Dependencies
+tpt-mathlib-core
+Defines the canonical IR (Theorem, Definition, Contract). Parses Lean .olean JSON exports into a stable, language-agnostic Rust AST.
+serde, serde_json (MIT)
+tpt-mathlib-smt
+Adapts core contracts into constraints for the self-contained Fourier-Motzkin SMT-style solver. Returns verifiable proof certificates without external Z3 calls.
+tpt-telos (path), num-rational (MIT/Apache)
+tpt-mathlib-tools
+High-performance developer utilities: semantic search over theorem statements, rayon-based parallel proof-checking orchestrator, and dependency graph analyzer.
+rayon (MIT/Apache), petgraph (MIT/Apache)
+tpt-mathlib-ffi
+Consumes a verified theorem from core and emits a safe Rust wrapper (targeting tpt-math or tpt-rust6) with matching requires/ensures annotations.
+quote, syn (MIT/Apache)
+tpt-mathlib-agent
+Auto-formalization pipeline. StaticAgent parses LaTeX/Python specs into core IR; LlmAgent fills tactic/implementation gaps; solver discharges the rest.
+tpt-telos (path), reqwest (MIT/Apache, optional)
+tpt-mathlib-ml
+Maps tpt-ml-proven algorithm specs (e.g., gradient descent, SGD) to Mathlib convergence theorems, verifying the Rust implementation respects formal bounds.
+tpt-mathlib-core, tpt-ml-proven (path)
+6. How It Covers the 5 Pillars
+AI-Native Auto-Formalization: Handled by tpt-mathlib-agent. It ingests informal specs and uses the agentic transpiler pattern to output structured core IR, bridging the gap between human intent and formal verification.
+High-Performance Rust Tooling: Handled by tpt-mathlib-tools. Replaces slow, monolithic proof assistants with a parallelized, semantic-search-enabled Rust toolchain optimized for large theorem databases.
+Verified FFI Bridges: Handled by tpt-mathlib-ffi. Automatically generates the glue code between formal mathematical guarantees and production Rust/Go systems, ensuring the boundary itself is verified.
+Lightweight SMT Integration: Handled by tpt-mathlib-smt. Provides rapid, zero-dependency discharge of QF_LRA constraints using the existing Fourier-Motzkin solver, avoiding the overhead and licensing ambiguity of external solvers.
+Formal Verification for ML: Handled by tpt-mathlib-ml. Connects the abstract convergence theorems of formal mathematics directly to the concrete numeric operations in tpt-ml-proven, creating a fully verified ML substrate.
+7. Integration with Existing TPT Stack
+tpt-telos: Provides the underlying Fourier-Motzkin solver and the StaticAgent/LlmAgent transpiler patterns. tpt-mathlib consumes these as libraries, keeping the solver self-contained.
+tpt-math: The primary target for generated, verified numeric wrappers from tpt-mathlib-ffi.
+tpt-ml-proven: Consumes the verification mappings from tpt-mathlib-ml to guarantee its ML primitives adhere to formal mathematical bounds.
+tpt-rust6: Benefits from the high-performance tooling and verified FFI bridges for scientific computing workloads.
+8. Phase 1 Milestone: The End-to-End Spine
+Goal: Prove the pipeline works with a minimal, verifiable example in 1–2 weeks.
+Define the Core IR (tpt-mathlib-core): Implement Theorem, Definition, and Contract { requires, ensures } structs with serde serialization.
+Minimal Parser: Write a script/tool to parse a pre-exported JSON snippet of a simple Lean theorem (e.g., a linear arithmetic inequality like a + b ≤ c + d given a ≤ c and b ≤ d).
+Solver Round-Trip (tpt-mathlib-smt): Feed the parsed requires/ensures into the Fourier-Motzkin solver and assert the proof certificate is generated successfully.
+Code Generation (tpt-mathlib-ffi): Emit a basic Rust function stub with debug_assert! or contract macros reflecting the verified theorem.
