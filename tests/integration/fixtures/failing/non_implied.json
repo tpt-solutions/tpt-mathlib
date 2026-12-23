@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "not_implied",
+      "statement": "a + b ≤ c",
+      "contract": {
+        "requires": [
+          { "lhs": { "kind": "var", "name": "a" }, "rel": "le", "rhs": { "kind": "var", "name": "c" } },
+          { "lhs": { "kind": "var", "name": "b" }, "rel": "le", "rhs": { "kind": "var", "name": "d" } }
+        ],
+        "ensures": [
+          { "lhs": { "kind": "add", "lhs": { "kind": "var", "name": "a" }, "rhs": { "kind": "var", "name": "b" } }, "rel": "le", "rhs": { "kind": "var", "name": "c" } }
+        ]
+      }
+    }
+  ]
+}

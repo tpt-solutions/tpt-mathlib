@@ -1,0 +1,23 @@
+[package]
+name = "tpt-mathlib-tools"
+description = "Developer tooling: theorem index and semantic search, parallel proof checking, dependency-graph analysis, and the tpt-mathlib CLI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "tpt-mathlib"
+path = "src/main.rs"
+
+[dependencies]
+tpt-mathlib-core = { workspace = true }
+tpt-mathlib-smt = { workspace = true }
+tpt-mathlib-ffi = { workspace = true }
+rayon = { workspace = true }
+petgraph = { workspace = true }
+serde_json = { workspace = true }
+
