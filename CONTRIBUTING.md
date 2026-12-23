@@ -1,0 +1,36 @@
+# Contributing to tpt-mathlib
+
+## Before you start
+
+* Read `docs/trust-boundary.md`. Code that bypasses `verify_theorem` or
+  `verify_with_certificates` weakens every guarantee this project makes.
+* Keep dependencies within the licence policy in `deny.toml`.
+* Rust only. Do not add Python or Go runtime dependencies (`spec.txt` §4).
+
+## Checks
+
+Run these before opening a pull request. CI runs the same commands.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo deny check
+```
+
+Snapshot tests for generated code are rewritten with
+`UPDATE_SNAPSHOTS=1 cargo test -p tpt-mathlib-ffi --test snapshots`. Review the
+diff before committing it.
+
+The tpt-telos path dependency must be checked out at `../tpt-telos`.
+
+## Adding a theorem or fixture
+
+* Valid exports go in `tests/integration/fixtures/`.
+* Inputs that must be rejected go in `tests/integration/fixtures/invalid/`.
+* Inputs that are well-formed but must fail verification go in
+  `tests/integration/fixtures/failing/`.
+
+## Commit messages
+
+Use short imperative subjects. Explain why the change is needed in the body.
