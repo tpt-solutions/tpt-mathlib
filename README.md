@@ -1,0 +1,85 @@
+# tpt-mathlib
+
+A pure-Rust toolkit that treats formal mathematics (Lean 4 / Mathlib) as a
+compilation source. It reads formal linear-arithmetic specifications, proves
+their contracts with a self-contained solver, and emits Rust that carries
+`requires`/`ensures` checks.
+
+Licence: MIT OR Apache-2.0 (TPT Solutions). Dependencies must be MIT, BSD, ISC,
+Zlib, Unicode, or dual MIT/Apache-2.0. Apache-2.0-only dependencies are banned
+(`deny.toml`).
+
+## Status
+
+Phase 1 (end-to-end spine) works, and Phases 2–5 are implemented. Phase 6 is
+blocked on open questions, and some Phase 0 and 7 items need your approval.
+The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
+
+## Layout
+
+| Crate | Role |
+| --- | --- |
+| `tpt-mathlib-core` | IR (`Theorem`, `Definition`, `Contract`), versioned JSON, validation |
+| `tpt-mathlib-smt` | Contract proving via the tpt-telos Fourier-Motzkin solver; independent certificate checker |
+| `tpt-mathlib-tools` | Search index, parallel checker, dependency graph, `tpt-mathlib` CLI |
+| `tpt-mathlib-ffi` | Rust code generation from verified theorems |
+| `tpt-mathlib-agent` | LaTeX/docstring parsers, LLM provider trait, solver-gated LLM agent |
+| `tpt-mathlib-ml` | Skeleton only (Phase 6 blocked) |
+| `lean/` | Lean 4 spine theorem and the `tpt-export` JSON exporter |
+
+## Requirements
+
+* Rust 1.100.1 (pinned in `rust-toolchain.toml`).
+* Lean v4.36.0 (pinned in `lean/lean-toolchain`), for the export only.
+* A checkout of [tpt-telos](https://github.com/tpt-solutions/tpt-telos) next to
+  this repository (`../tpt-telos`). The solver and IR come from it as path
+  dependencies.
+
+## Quick start
+
+```sh
+cargo test --workspace
+cargo run -p tpt-mathlib-tools -- check tests/integration/fixtures/spine.json
+cargo run -p tpt-mathlib-tools -- codegen tests/integration/fixtures/spine.json add_le_add --fail-closed
+```
+
+## Demo: the spine example
+
+The spine example proves `a + b ≤ c + d` from `a ≤ c` and `b ≤ d`.
+
+1. **Input.** `tests/integration/fixtures/spine.json` is a hand-written JSON
+   export. `lean/Spine.lean` proves the same statement in Lean with `omega`,
+   and `tpt-export` produces `spine_lean_export.json` from it.
+2. **Prove.** The telos solver decides entailment. A Farkas witness
+   `(c−a) + (d−b) + (a+b−c−d−1) = −1 < 0` (multipliers 1, 1, 1) is found, then
+   re-checked by an independent checker that does not call the solver.
+3. **Generate.** `tpt-mathlib codegen … --fail-closed` emits a Rust function
+   that checks both clauses and returns `Err(ContractViolation)` on failure.
+
+A negative test shows the other direction: `a + b ≤ c` is not implied, so no
+certificate exists and the solver reports it.
+
+## Lean export
+
+```sh
+cd lean
+lake build
+lake exe tpt-export Spine add_le_add > ../tests/integration/fixtures/spine_lean_export.json
+```
+
+See [lean/README.md](lean/README.md).
+
+## Documentation
+
+* [IR schema v1](docs/ir-schema-v1.md)
+* [Solver limits](docs/solver-limits.md)
+* [Trust boundary](docs/trust-boundary.md)
+* [Threat model](docs/threat-model.md)
+* [Benchmarks](docs/benchmarks.md)
+* [Licensing notes](docs/licensing.md)
+* [tpt-math target interface](docs/ffi-target-tpt-math.md)
+* [Phase status](docs/phase-status.md)
+
+## Licence
+
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
