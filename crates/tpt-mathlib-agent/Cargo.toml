@@ -1,0 +1,26 @@
+[package]
+name = "tpt-mathlib-agent"
+description = "Auto-formalisation: a static LaTeX/docstring parser, a provider-agnostic LLM interface, and an LLM agent whose output must pass the solver gate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+# Off by default: CI never makes network calls. Enabling it adds an HTTP
+# client; see docs/licensing.md before turning it on.
+default = []
+claude-http = ["dep:reqwest"]
+
+[dependencies]
+tpt-mathlib-core = { workspace = true }
+tpt-mathlib-smt = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

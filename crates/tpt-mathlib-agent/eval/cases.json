@@ -1,0 +1,116 @@
+{
+  "description": "Evaluation set for StaticAgent: informal specs with the expected core IR theorem. Each case must parse to exactly `expected`.",
+  "cases": [
+    {
+      "id": "latex-spine",
+      "format": "latex",
+      "input": "\\begin{theorem}[add_le_add]\n  \\assume{a \\le c}\n  \\assume{b \\le d}\n  \\show{a + b \\le c + d}\n\\end{theorem}",
+      "expected": {
+        "name": "add_le_add",
+        "contract": {
+          "requires": [
+            {"lhs": {"kind": "var", "name": "a"}, "rel": "le", "rhs": {"kind": "var", "name": "c"}},
+            {"lhs": {"kind": "var", "name": "b"}, "rel": "le", "rhs": {"kind": "var", "name": "d"}}
+          ],
+          "ensures": [
+            {"lhs": {"kind": "add", "lhs": {"kind": "var", "name": "a"}, "rhs": {"kind": "var", "name": "b"}},
+             "rel": "le",
+             "rhs": {"kind": "add", "lhs": {"kind": "var", "name": "c"}, "rhs": {"kind": "var", "name": "d"}}}
+          ]
+        }
+      }
+    },
+    {
+      "id": "latex-no-name-ge-flip",
+      "format": "latex",
+      "input": "\\begin{theorem}\n  \\assume{c \\ge a}\n  \\show{a \\le c}\n\\end{theorem}",
+      "expected": {
+        "name": "unnamed",
+        "contract": {
+          "requires": [
+            {"lhs": {"kind": "var", "name": "a"}, "rel": "le", "rhs": {"kind": "var", "name": "c"}}
+          ],
+          "ensures": [
+            {"lhs": {"kind": "var", "name": "a"}, "rel": "le", "rhs": {"kind": "var", "name": "c"}}
+          ]
+        }
+      }
+    },
+    {
+      "id": "latex-strict-and-ascii",
+      "format": "latex",
+      "input": "\\begin{theorem}[strict_bound]\n  \\assume{x < 5}\n  \\show{x <= 5}\n\\end{theorem}",
+      "expected": {
+        "name": "strict_bound",
+        "contract": {
+          "requires": [
+            {"lhs": {"kind": "var", "name": "x"}, "rel": "lt", "rhs": {"kind": "int", "value": 5}}
+          ],
+          "ensures": [
+            {"lhs": {"kind": "var", "name": "x"}, "rel": "le", "rhs": {"kind": "int", "value": 5}}
+          ]
+        }
+      }
+    },
+    {
+      "id": "latex-equality-and-negatives",
+      "format": "latex",
+      "input": "\\begin{theorem}[neg_eq]\n  \\assume{x = y}\n  \\show{-(a + 2) \\le b - -3}\n\\end{theorem}",
+      "expected": {
+        "name": "neg_eq",
+        "contract": {
+          "requires": [
+            {"lhs": {"kind": "var", "name": "x"}, "rel": "eq", "rhs": {"kind": "var", "name": "y"}}
+          ],
+          "ensures": [
+            {"lhs": {"kind": "neg", "arg": {"kind": "add", "lhs": {"kind": "var", "name": "a"}, "rhs": {"kind": "int", "value": 2}}},
+             "rel": "le",
+             "rhs": {"kind": "sub", "lhs": {"kind": "var", "name": "b"}, "rhs": {"kind": "neg", "arg": {"kind": "int", "value": 3}}}}
+          ]
+        }
+      }
+    },
+    {
+      "id": "docstring-spine",
+      "format": "docstring",
+      "input": "def add_le_add(a, b, c, d):\n    \"\"\"Adds two bounds.\n\n    requires: a <= c\n    requires: b <= d\n    ensures: a + b <= c + d\n    \"\"\"",
+      "expected": {
+        "name": "add_le_add",
+        "contract": {
+          "requires": [
+            {"lhs": {"kind": "var", "name": "a"}, "rel": "le", "rhs": {"kind": "var", "name": "c"}},
+            {"lhs": {"kind": "var", "name": "b"}, "rel": "le", "rhs": {"kind": "var", "name": "d"}}
+          ],
+          "ensures": [
+            {"lhs": {"kind": "add", "lhs": {"kind": "var", "name": "a"}, "rhs": {"kind": "var", "name": "b"}},
+             "rel": "le",
+             "rhs": {"kind": "add", "lhs": {"kind": "var", "name": "c"}, "rhs": {"kind": "var", "name": "d"}}}
+          ]
+        }
+      }
+    },
+    {
+      "id": "docstring-explicit-name-and-equality",
+      "format": "docstring",
+      "input": "name: two_step\nThis is prose and is ignored.\nrequires: x == 1\nensures: x + 1 == 2",
+      "expected": {
+        "name": "two_step",
+        "contract": {
+          "requires": [
+            {"lhs": {"kind": "var", "name": "x"}, "rel": "eq", "rhs": {"kind": "int", "value": 1}}
+          ],
+          "ensures": [
+            {"lhs": {"kind": "add", "lhs": {"kind": "var", "name": "x"}, "rhs": {"kind": "int", "value": 1}},
+             "rel": "eq",
+             "rhs": {"kind": "int", "value": 2}}
+          ]
+        }
+      }
+    }
+  ],
+  "rejected": [
+    {"id": "reject-multiplication", "format": "latex", "input": "\\begin{theorem}\\show{a \\cdot b \\le c}\\end{theorem}"},
+    {"id": "reject-no-conclusion", "format": "docstring", "input": "requires: a <= b"},
+    {"id": "reject-bad-relation", "format": "latex", "input": "\\begin{theorem}\\show{a + b}\\end{theorem}"}
+  ]
+}
