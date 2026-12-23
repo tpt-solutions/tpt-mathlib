@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tpt-mathlib-core",
+    "crates/tpt-mathlib-smt",
+    "crates/tpt-mathlib-tools",
+    "crates/tpt-mathlib-ffi",
+    "crates/tpt-mathlib-agent",
+    "crates/tpt-mathlib-ml",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+authors = ["TPT Solutions"]
+repository = "https://github.com/tpt-solutions/tpt-mathlib"
+
+[workspace.dependencies]
+# Internal crates
+tpt-mathlib-core = { path = "crates/tpt-mathlib-core" }
+tpt-mathlib-smt = { path = "crates/tpt-mathlib-smt" }
+tpt-mathlib-ffi = { path = "crates/tpt-mathlib-ffi" }
+
+# Path dependency on the sibling tpt-telos checkout (Fourier-Motzkin solver and IR).
+# Expects tpt-telos to be checked out next to this repository (../tpt-telos).
+tpt-telos-ir = { path = "../tpt-telos/crates/tpt-telos-ir" }
+tpt-telos-verifier = { path = "../tpt-telos/crates/tpt-telos-verifier" }
+
+# Third-party (all MIT OR Apache-2.0 or MIT-only; see deny.toml)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1"
+petgraph = "0.6"
+quote = "1"
+prettyplease = "0.2"
+syn = { version = "2", features = ["full", "parsing", "printing", "extra-traits"] }
+proc-macro2 = "1"
+proptest = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+
+[profile.release]
+opt-level = 3
