@@ -1,0 +1,23 @@
+[package]
+name = "tpt-mathlib-ml"
+description = "Maps tpt-ml-proven contracts (.tptc) onto the core IR: linear clauses are proved by the solver, the rest is reported as unmapped"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+tpt-mathlib-core = { workspace = true }
+tpt-mathlib-smt = { workspace = true }
+
+# Dev-only: the estimators whose runtime bounds the tests exercise. These are
+# path dependencies on the sibling tpt-ml-proven checkout (../tpt-ml-proven).
+[dev-dependencies]
+tpt-ml-proven-core = { path = "../../../tpt-ml-proven/crates/tpt-ml-proven-core" }
+tpt-ml-proven-linear = { path = "../../../tpt-ml-proven/crates/tpt-ml-proven-linear" }
+tpt-ml-proven-clustering = { path = "../../../tpt-ml-proven/crates/tpt-ml-proven-clustering" }
+tpt-ml-proven-decomposition = { path = "../../../tpt-ml-proven/crates/tpt-ml-proven-decomposition" }
+tpt-ml-proven-trees = { path = "../../../tpt-ml-proven/crates/tpt-ml-proven-trees" }
