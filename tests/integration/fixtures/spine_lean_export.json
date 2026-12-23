@@ -1,0 +1,25 @@
+{"theorems":
+ [{"tags": [],
+   "statement": "a + b ≤ c + d",
+   "name": "add_le_add",
+   "depends_on": [],
+   "contract":
+   {"requires":
+    [{"rhs": {"name": "c", "kind": "var"},
+      "rel": "le",
+      "lhs": {"name": "a", "kind": "var"}},
+     {"rhs": {"name": "d", "kind": "var"},
+      "rel": "le",
+      "lhs": {"name": "b", "kind": "var"}}],
+    "ensures":
+    [{"rhs":
+      {"rhs": {"name": "d", "kind": "var"},
+       "lhs": {"name": "c", "kind": "var"},
+       "kind": "add"},
+      "rel": "le",
+      "lhs":
+      {"rhs": {"name": "b", "kind": "var"},
+       "lhs": {"name": "a", "kind": "var"},
+       "kind": "add"}}]}}],
+ "schema_version": 1,
+ "definitions": []}
