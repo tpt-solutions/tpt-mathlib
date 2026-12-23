@@ -1,0 +1,44 @@
+# Trust boundary
+
+tpt-mathlib's guarantees hold only for code that goes through the checks below.
+Anything else is outside them.
+
+## Verified
+
+Only these are verified:
+
+1. **Contract proofs.** `verify_theorem` and `verify_with_certificates` run the
+   tpt-telos FM solver on every obligation. A solver "no" always stops the
+   pipeline.
+2. **Certificates.** Every certificate is re-checked by
+   `check_certificate`, which uses only the core IR and does not call the
+   solver. The two checks are independent. A proof therefore needs two
+   independent agreements.
+3. **Generated code.** Its contract checks are the verified clauses, written
+   in `i128` so they cannot overflow.
+
+## Assumed
+
+* **The tpt-telos solver is sound.** If it wrongly reports entailment, the
+  independent checker still rejects a bad witness, but a solver bug that
+  produces a valid-looking witness for a false goal is not caught. The
+  checker exists to cut that risk down.
+* **The Lean export is faithful.** `tpt-export` maps only the linear fragment
+  and fails on anything else, but it trusts the Lean kernel's elaborated type.
+* **The integer semantics match the target.** Strict inequalities are
+  tightened over ℤ. Code over `f64` or ℚ is not covered (see
+  `ffi-target-tpt-math.md`).
+* **The wrapped target function is correct.** Wrappers check that its
+  *inputs* satisfy `requires` and that `ensures` hold over the inputs. They do
+  **not** verify the target's output, so the postcondition is not checked
+  against the result.
+* **LLM output is untrusted.** `LlmAgent` accepts a model reply only after
+  `verify_with_certificates` accepts it. A model can waste attempts but cannot
+  get a false theorem accepted, as long as the solver and checker are sound.
+
+## Modes
+
+* `DebugAssert` contract checks are removed in release builds. They fail
+  **open** there.
+* `FailClosed` checks run in every build and return `Err`. Use it for
+  anything that must not run on a violated contract.

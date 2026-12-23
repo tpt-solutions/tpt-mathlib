@@ -1,0 +1,20 @@
+[package]
+name = "tpt-mathlib-smt"
+description = "QF_LRA constraint bridge: proves contracts with the tpt-telos Fourier-Motzkin solver and emits independently checkable certificates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+tpt-mathlib-core = { workspace = true }
+tpt-telos-ir = { workspace = true }
+tpt-telos-verifier = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
