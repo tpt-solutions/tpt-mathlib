@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to `tpt-mathlib-tools` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- `TheoremIndex`: TF-IDF search over theorem names, statements, and tags, with
+  symbol-to-word mapping (`≤` to `le`) and `_`-splitting of names.
+- Parallel checking with rayon (`check_all`), a sequential checker
+  (`check_all_sequential`), and `check_theorem`, which return `CheckReport`s.
+- `DepGraph`: cycle detection, reachability (`dependencies_of`,
+  `dependents_of`), build order, and DOT and JSON export.
+- `spine_chain(n)`, a synthetic theorem set for benchmarks and scale tests.
+- The `tpt-mathlib` CLI with the `search`, `formalize`, `check`, `graph`, and
+  `codegen` commands. Exit status is 0 on success, 1 on a failed check, and 2 on
+  a usage error.
+- `formalize` reads LaTeX and Python docstrings through the static agent.
+- JSON output for `check` (`--format json`) and `graph` (`--json`).
+- The benchmark example (`cargo run --release -p tpt-mathlib-tools --example bench`).
+- End-to-end pipeline tests, cookbook example checks, and CLI tests.
+
+### Notes
+- Not yet published. `publish = false` in `Cargo.toml`.
