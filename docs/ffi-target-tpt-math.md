@@ -11,34 +11,61 @@ pub fn checked_NAME(vars: i64, ...) -> Result<R, ContractViolation>
 It checks `requires`, calls the target with **all theorem variables in sorted
 order**, checks `ensures` over the inputs, and returns the target's result.
 
-## The gap
+## The gap (for the `f64` API)
 
 tpt-math's public APIs are `f64` numerics, for example
 `jacobian(x: &[f64], f)`, `value_and_gradient(inputs: &[f64], f)`,
 `certified_solve(a: &[f64], b: &[f64])` and graph routines over generic weights.
 
-The IR, the solver, and the generator use **integers** (`i64`, linear integer
-arithmetic over ℤ). A contract proved over ℤ says nothing about `f64`
-arithmetic, which has rounding and overflow behaviour that ℤ does not.
+The IR, the solver, and the generator use **integer constants** (`i64`), with
+variables over ℚ (linear arithmetic over the rationals). A contract proved over
+ℚ says nothing about `f64` arithmetic, which rounds, and ℚ does not.
 
 So a wrapper around a tpt-math `f64` function would be unsound today: the
 verified contract and the checked values do not describe the same arithmetic.
 
-## What would close the gap
+## The exact target: `tpt-math-exact`
 
-1. A real-valued IR (QF_LRA over ℚ, not ℤ), with the strict-inequality
-   tightening removed. This changes the solver mapping in
-   `tpt-mathlib-smt::lower` and the rows module.
-2. A numeric policy for generated checks: exact rationals, or a stated error
-   bound on `f64` evaluation.
-3. A target that uses integer or exact types. `tpt-math-exact` (rational
-   interval arithmetic) is the most plausible first candidate, though it is
-   not yet mapped.
+The gap is closed for exact arithmetic by targeting `tpt-math-exact`, a crate
+in the sibling `tpt-math` checkout (`../tpt-math/crates/tpt-math-exact`,
+version 0.2.0). It provides `BigRational` (arbitrary-precision rationals) and
+`Interval`. Every `i64` converts to a `BigRational` without rounding, so a
+contract proven over ℚ describes the same values the target computes on.
+
+Use `emit_exact_checked_wrapper` instead of `emit_checked_wrapper`:
+
+```rust
+pub fn checked_NAME(a: i64, ...) -> Result<::tpt_math_exact::BigRational, ContractViolation>
+```
+
+Each argument is passed to the target as
+`BigRational::from_integer(BigInt::from(x))`. The contract is still checked over
+the `i64` inputs in `i128`.
+
+`tpt-math` itself needs no changes. The generated code refers to
+`tpt_math_exact` by path, and `tpt-mathlib-ffi` has `tpt-math-exact` as a
+dev-dependency for its compile-and-run tests. CI checks out `tpt-solutions/tpt-math`
+next to this repo for the same reason it checks out `tpt-ml-proven`.
+
+The crate's own test suite passes (49 unit, 10 property, 8 doc tests).
+
+## What is still open: the `f64` APIs
+
+Wrapping tpt-math's `f64` functions (`jacobian`, `value_and_gradient`,
+`certified_solve` over `&[f64]`, and so on) is still unsound. The IR is now over
+ℚ (QF_LRA, with strict inequalities no longer tightened), but `f64` arithmetic
+rounds and ℚ does not, so a proof over ℚ does not cover the computed `f64`
+values. Closing that needs a numeric policy for `f64`: either a stated error
+bound on evaluation, or a check that rejects values outside it. This is not
+planned yet.
+
+The `tpt-rust6` target has the same `f64` problem and is assessed separately in
+`docs/ffi-target-tpt-rust6.md`.
 
 ## Status
 
-Phase 4 items 2–3 (wrappers and fail-closed configuration) are implemented generically.
-Item 4 (generated-code tests against tpt-math) is **blocked** on the gap above.
-The wrapper generator is tested against a local stand-in target (`crates/tpt-mathlib-ffi/tests/compile_run.rs`). The trust
-boundary for this is in `trust-boundary.md`.
-
+- Phase 4 items 2–3 (wrappers and fail-closed configuration): implemented generically.
+- Generated-code tests against `tpt-math-exact`: implemented
+  (`crates/tpt-mathlib-ffi/tests/compile_run.rs`).
+- Generated-code tests against tpt-math's `f64` APIs: **blocked** on the gap above.
+- Trust boundary: see `trust-boundary.md`.

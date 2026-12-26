@@ -14,6 +14,7 @@ theorem cannot reach the code generator. See
 | --- | --- |
 | `emit_stub(&VerifiedTheorem, ContractChecks)` | `pub fn NAME(vars...)` with the `requires` and `ensures` checks around an empty body, for you to fill in |
 | `emit_checked_wrapper(&VerifiedTheorem, &WrapperTarget, ContractChecks)` | `pub fn checked_NAME(vars...) -> Result<R, ContractViolation>`. It checks `requires`, calls the target, then checks `ensures` |
+| `emit_exact_checked_wrapper(&VerifiedTheorem, &WrapperTarget, ContractChecks)` | Same as above, but the target receives each variable as an exact `tpt_math_exact::BigRational`. Use this for `tpt-math-exact` |
 
 Both return the generated source as a `String`, or an `EmitError`.
 
@@ -85,9 +86,10 @@ cargo test -p tpt-mathlib-ffi
 
 ## Limits
 
-The IR uses integer arithmetic, and the target interface in `tpt-math` uses
-`f64`. Generating wrappers against `tpt-math` is blocked on that mismatch. See
-[docs/ffi-target-tpt-math.md](../../docs/ffi-target-tpt-math.md).
+The IR is linear arithmetic over the rationals with integer constants, and the
+target interface in `tpt-math` uses `f64`. Generating wrappers against the `f64`
+APIs is blocked on that mismatch (rounding). The exact target `tpt-math-exact`
+is supported. See [docs/ffi-target-tpt-math.md](../../docs/ffi-target-tpt-math.md).
 
 ## Changes
 

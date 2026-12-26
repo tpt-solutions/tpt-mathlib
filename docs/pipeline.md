@@ -25,7 +25,7 @@ decision.
 | Explain a proof | `tpt-mathlib explain` | Done |
 | Generate Rust | `tpt-mathlib codegen`, `tpt-mathlib-build` | Done |
 | Map ML contracts | `tpt-mathlib-ml` | Done for the linear clauses (4 proven, 32 unmapped with reasons). Gradient descent and SGD convergence are not mappable |
-| Integrate with tpt-math | `tpt-math` | **Blocked.** tpt-math uses `f64`; the IR is integer arithmetic (see `ffi-target-tpt-math.md`) |
+| Integrate with tpt-math | `tpt-math` | **Blocked.** tpt-math uses `f64`, which rounds; the IR is over the rationals (see `ffi-target-tpt-math.md`) |
 | Integrate with tpt-rust6 | `tpt-rust6` | **Blocked.** Its location and API are not confirmed |
 | Publish the crates | crates.io | **Needs approval.** Every crate is `publish = false` |
 
@@ -39,7 +39,7 @@ decision.
   required to build the workspace.
 * **tpt-mathlib.** This repository: IR, solver gate, code generation, the agent,
   the CLI, the build helper, and the Lean export.
-* **tpt-math.** Target for generated wrappers. Blocked on the integer/float gap.
+* **tpt-math.** Target for generated wrappers. Blocked on the `f64` rounding gap.
 * **tpt-rust6.** Intended target for scientific workloads. Present at
   `../tpt-rust6`; its target API has not been confirmed yet.
 

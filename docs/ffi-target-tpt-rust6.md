@@ -18,15 +18,16 @@ checking" refers to shapes and citations, not contracts.
 ## What this means for tpt-mathlib
 
 The gap that blocks tpt-math (`docs/ffi-target-tpt-math.md`) applies here too.
-A `requires`/`ensures` contract proved over the integers says nothing about an
-`f64` function. A checked wrapper around a tpt-rust6 function would claim more
+A `requires`/`ensures` contract proved over the rationals says nothing about an
+`f64` function, because `f64` rounds. A checked wrapper around a tpt-rust6 function would claim more
 than the proof covers, so it is not yet sound to generate one.
 
 Options, the same as for tpt-math:
 
 1. An integer-only entry point in tpt-rust6 (a change to that repo).
-2. A real-valued IR, which would make the decision over the rationals and
-   still not model rounding.
+2. A real-valued IR. Done for the IR (it is now over the rationals), but it still
+   does not model rounding, so this option alone does not make the `f64` API
+   sound.
 3. An explicit boundary: the wrapper checks inputs and reports that it makes
    no claim about floating-point results.
 
