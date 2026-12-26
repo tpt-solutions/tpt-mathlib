@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "budget_total",
+      "tags": [],
+      "depends_on": [],
+      "contract": {
+        "requires": [
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "x"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 10
+            }
+          },
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "y"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 20
+            }
+          }
+        ],
+        "ensures": [
+          {
+            "lhs": {
+              "kind": "add",
+              "lhs": {
+                "kind": "var",
+                "name": "x"
+              },
+              "rhs": {
+                "kind": "var",
+                "name": "y"
+              }
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 30
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": []
+}

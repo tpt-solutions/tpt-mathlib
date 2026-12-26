@@ -1,0 +1,55 @@
+# Examples
+
+Four small, runnable examples. Each shows one thing the checker does. Every
+example is also a test in `crates/tpt-mathlib-tools/tests/examples.rs`, so
+these stay correct as the code changes.
+
+None of them needs the Lean toolchain. You do need the `tpt-telos` checkout
+next to this repository, because the solver is a path dependency.
+
+## Run them
+
+From the repository root:
+
+```sh
+cargo build -p tpt-mathlib-tools
+TPT=target/debug/tpt-mathlib
+
+$TPT formalize examples/01-spine-latex/spine.tex -o examples/01-spine-latex/export.json
+$TPT check examples/01-spine-latex/export.json
+```
+
+Or check an existing export directly:
+
+```sh
+$TPT check examples/02-budget-docstring/export.json --format json
+```
+
+## The examples
+
+| Example | Input | Shows | Expected |
+| --- | --- | --- | --- |
+| [01-spine-latex](01-spine-latex/) | LaTeX | Sum of two inequalities; the repo's spine theorem | proven |
+| [02-budget-docstring](02-budget-docstring/) | docstring | Bounds on two quantities imply a bound on their sum | proven |
+| [03-transitivity-latex](03-transitivity-latex/) | LaTeX | Chaining two inequalities | proven |
+| [04-not-implied-latex](04-not-implied-latex/) | LaTeX | A false claim is rejected, with the goal that failed | **rejected** (exit 1) |
+
+## Writing your own
+
+A LaTeX theorem uses `\assume{...}` for each hypothesis and one `\show{...}`
+for the goal. Only linear integer arithmetic is supported: `+`, `-`, `\le`,
+`<`, `=` and integer constants. Multiplication by a constant is not yet
+supported.
+
+A docstring theorem uses `name:`, `requires:` and `ensures:` lines:
+
+```
+"""
+name: my_bound
+requires: x <= 10
+ensures: x + 1 <= 11
+"""
+```
+
+`formalize` picks the syntax from the file extension (`.tex` is LaTeX, anything
+else is docstring-style). Pass `--kind latex` or `--kind docstring` to override.

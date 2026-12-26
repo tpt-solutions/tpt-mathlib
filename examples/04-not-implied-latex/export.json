@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "not_implied",
+      "tags": [],
+      "depends_on": [],
+      "contract": {
+        "requires": [
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "a"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "var",
+              "name": "c"
+            }
+          }
+        ],
+        "ensures": [
+          {
+            "lhs": {
+              "kind": "add",
+              "lhs": {
+                "kind": "var",
+                "name": "a"
+              },
+              "rhs": {
+                "kind": "var",
+                "name": "b"
+              }
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "var",
+              "name": "c"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": []
+}

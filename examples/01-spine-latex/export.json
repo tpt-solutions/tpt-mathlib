@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "add_le_add",
+      "tags": [],
+      "depends_on": [],
+      "contract": {
+        "requires": [
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "a"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "var",
+              "name": "c"
+            }
+          },
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "b"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "var",
+              "name": "d"
+            }
+          }
+        ],
+        "ensures": [
+          {
+            "lhs": {
+              "kind": "add",
+              "lhs": {
+                "kind": "var",
+                "name": "a"
+              },
+              "rhs": {
+                "kind": "var",
+                "name": "b"
+              }
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "add",
+              "lhs": {
+                "kind": "var",
+                "name": "c"
+              },
+              "rhs": {
+                "kind": "var",
+                "name": "d"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": []
+}

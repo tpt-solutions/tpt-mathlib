@@ -1,0 +1,6 @@
+% Deliberately false: a <= c says nothing about b, so a + b <= c is not implied.
+% The checker must reject this one.
+\begin{theorem}[not_implied]
+  \assume{a \le c}
+  \show{a + b \le c}
+\end{theorem}
