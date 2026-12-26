@@ -8,6 +8,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish = false
+readme = "README.md"
+keywords = ["formal-methods", "linear-arithmetic", "theorem-proving", "intermediate-form", "json"]
+categories = ["science::math", "data-structures"]
 
 [dependencies]
 serde = { workspace = true }

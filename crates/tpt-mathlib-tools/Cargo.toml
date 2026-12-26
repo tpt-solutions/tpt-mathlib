@@ -8,6 +8,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish = false
+readme = "README.md"
+keywords = ["theorem-search", "tf-idf", "dependency-graph", "proof-checking", "cli"]
+categories = ["command-line-utilities", "science::math"]
 
 [[bin]]
 name = "tpt-mathlib"
