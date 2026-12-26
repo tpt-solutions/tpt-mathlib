@@ -58,6 +58,16 @@ jobs:
           rustup target add wasm32-unknown-unknown
           cargo build -p tpt-mathlib-wasm --target wasm32-unknown-unknown --release
           node playground/test.mjs
+      # The verified-crate template must still build and prove its contract.
+      # The template's build-dependency is a git URL, so point it at this checkout.
+      - name: Template builds and proves its contract
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cp -r tpt-mathlib/templates/verified-crate "$RUNNER_TEMP/proof"
+          cd "$RUNNER_TEMP/proof"
+          sed -i "s/{{project-name}}/proof/" Cargo.toml
+          sed -i "s|^tpt-mathlib-build = .*|tpt-mathlib-build = { path = \"$GITHUB_WORKSPACE/tpt-mathlib/crates/tpt-mathlib-build\" }|" Cargo.toml
+          cargo test
       # Licence policy is platform-independent, so it runs once, on Linux.
       - name: Install cargo-deny
         if: matrix.os == 'ubuntu-latest'

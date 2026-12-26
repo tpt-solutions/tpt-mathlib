@@ -176,7 +176,7 @@ features, innovation, and adoption.
 ### 9G. Follow-ups from this work
 - [ ] Open the WASM playground in a real browser; it is only tested under Node
 - [ ] Run the composite action and the Windows CI job on GitHub once the repository exists
-- [ ] Add a CI job that builds the `verified-crate` template against this checkout, so a template regression shows up
+- [x] CI step that builds the `verified-crate` template against this checkout. Run locally; first run on GitHub still to confirm
 - [ ] Review `explain` wording with a reader who has not seen Farkas certificates
 - [ ] The Lean Mathlib pin is still open, so the README's "Mathlib" name still overstates what the project does
 
