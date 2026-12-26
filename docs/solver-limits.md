@@ -8,7 +8,7 @@ behaviour sets the limits below. Each limit is enforced in
 | --- | --- | --- |
 | Hypotheses per obligation | 12 | FM elimination can blow up doubly exponentially in the number of variables. |
 | Variables per obligation | 16 | Same reason. |
-| Constant magnitude | 2^40 | Keeps coefficients far inside `i64` in the telos solver. |
+| Coefficient magnitude | 2^40 | Bounds every constant and every variable coefficient in the affine form. Sums add the bounds and scalar factors multiply them, so nested `scale` terms cannot overflow the telos solver's `i64`. |
 | Certificate multiplier | ±4 | The Farkas search is complete only within this bound. A goal that needs a larger multiplier is reported as `NoCertificate`, even though the solver agrees it is entailed. |
 | Certificate search steps | 2,000,000 | Brute force over multiplier vectors. Exceeding it returns `TooLarge`. |
 
