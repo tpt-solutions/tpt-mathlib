@@ -1252,6 +1252,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tpt-mathlib-build"
+version = "0.1.0"
+dependencies = [
+ "tpt-mathlib-core",
+ "tpt-mathlib-ffi",
+ "tpt-mathlib-smt",
+]
+
+[[package]]
 name = "tpt-mathlib-core"
 version = "0.1.0"
 dependencies = [
@@ -1308,6 +1317,17 @@ dependencies = [
  "tpt-mathlib-core",
  "tpt-mathlib-ffi",
  "tpt-mathlib-smt",
+]
+
+[[package]]
+name = "tpt-mathlib-wasm"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tpt-mathlib-agent",
+ "tpt-mathlib-core",
+ "tpt-mathlib-smt",
+ "tpt-mathlib-tools",
 ]
 
 [[package]]

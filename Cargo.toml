@@ -8,6 +8,7 @@ members = [
     "crates/tpt-mathlib-agent",
     "crates/tpt-mathlib-ml",
     "crates/tpt-mathlib-build",
+    "crates/tpt-mathlib-wasm",
 ]
 
 [workspace.package]
@@ -24,6 +25,7 @@ tpt-mathlib-core = { path = "crates/tpt-mathlib-core" }
 tpt-mathlib-smt = { path = "crates/tpt-mathlib-smt" }
 tpt-mathlib-ffi = { path = "crates/tpt-mathlib-ffi" }
 tpt-mathlib-agent = { path = "crates/tpt-mathlib-agent" }
+tpt-mathlib-tools = { path = "crates/tpt-mathlib-tools" }
 
 # Path dependency on the sibling tpt-telos checkout (Fourier-Motzkin solver and IR).
 # Expects tpt-telos to be checked out next to this repository (../tpt-telos).

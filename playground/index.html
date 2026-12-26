@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tpt-mathlib playground</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 60rem; padding: 0 1rem; color: #1d1d1f; }
+    h1 { font-size: 1.4rem; }
+    textarea { width: 100%; height: 12rem; font: 0.95rem ui-monospace, Consolas, monospace; box-sizing: border-box; }
+    .row { display: flex; gap: 0.75rem; align-items: center; margin: 0.6rem 0; }
+    button { padding: 0.45rem 1rem; font-size: 0.95rem; cursor: pointer; }
+    pre { background: #f5f5f7; padding: 0.9rem; overflow: auto; border-radius: 6px; min-height: 4rem; }
+    .verdict { font-weight: 600; }
+    .ok { color: #1a7f37; }
+    .bad { color: #b42318; }
+    .note { color: #555; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>tpt-mathlib playground</h1>
+  <p class="note">
+    Type a theorem and check it. The checker runs in your browser (WebAssembly).
+    Nothing is sent to a server. Only linear integer arithmetic is supported:
+    variables, integer constants, <code>+</code>, <code>-</code>, and a constant
+    times a term.
+  </p>
+  <textarea id="src" spellcheck="false"></textarea>
+  <div class="row">
+    <label>Input
+      <select id="kind">
+        <option value="latex">LaTeX (\begin{theorem} …)</option>
+        <option value="docstring">Docstring (name / requires / ensures)</option>
+      </select>
+    </label>
+    <button id="run">Check</button>
+    <span id="verdict" class="verdict"></span>
+  </div>
+  <pre id="out">Loading the checker…</pre>
+
+  <script type="module">
+    import { load } from "./wasm-api.mjs";
+
+    const EXAMPLES = {
+      latex: `\\begin{theorem}[add_le_add]
+  \\assume{a \\le c}
+  \\assume{b \\le d}
+  \\show{a + b \\le c + d}
+\\end{theorem}
+
+\\begin{theorem}[scaled]
+  \\assume{a \\le c}
+  \\show{2a \\le 2c}
+\\end{theorem}
+
+\\begin{theorem}[not_implied]
+  \\assume{a \\le c}
+  \\show{a + b \\le c}
+\\end{theorem}`,
+      docstring: `"""
+name: budget_total
+requires: x <= 10
+requires: y <= 20
+ensures: x + y <= 30
+"""`,
+    };
+
+    const src = document.getElementById("src");
+    const kind = document.getElementById("kind");
+    const out = document.getElementById("out");
+    const verdict = document.getElementById("verdict");
+
+    const wasm = await fetch("tpt_mathlib_wasm.wasm").then((r) => r.arrayBuffer());
+    const { check } = await load(wasm);
+    out.textContent = "Ready.";
+
+    kind.addEventListener("change", () => { src.value = EXAMPLES[kind.value]; });
+    src.value = EXAMPLES[kind.value];
+
+    document.getElementById("run").addEventListener("click", () => {
+      const result = check(kind.value, src.value);
+      out.textContent = JSON.stringify(result, null, 2);
+      if (result.error) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Could not read the input";
+      } else if (result.ok) {
+        verdict.className = "verdict ok";
+        verdict.textContent = `All ${result.report.checked} theorem(s) proven`;
+      } else {
+        verdict.className = "verdict bad";
+        verdict.textContent = `${result.report.failed} of ${result.report.checked} not proven`;
+      }
+    });
+  </script>
+</body>
+</html>
