@@ -52,7 +52,7 @@
       }
     },
     "expr": {
-      "description": "Linear integer arithmetic. Only an integer constant may multiply (scale).",
+      "description": "Linear arithmetic over the rationals, with integer constants. Only an integer constant may multiply (scale).",
       "oneOf": [
         {
           "type": "object",

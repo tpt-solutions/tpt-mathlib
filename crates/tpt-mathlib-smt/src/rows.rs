@@ -2,9 +2,11 @@
 //!
 //! Both the certificate *search* and the independent certificate *checker*
 //! use this module, and neither depends on the decision procedure. A [`Row`] is
-//! `sum(coeff[v] * v) + constant  (>= 0 or == 0)`. Arithmetic is in `i128`,
-//! so the inputs (which are bounded by [`crate::limits::MAX_CONSTANT`]) cannot
-//! overflow it.
+//! `sum(coeff[v] * v) + constant`, required to be `>= 0`, `> 0` (when
+//! `strict`), or `== 0` (when `is_eq`). Variables range over the rationals, so
+//! strict inequalities are kept strict rather than tightened. Arithmetic is in
+//! `i128`, so the inputs (which are bounded by [`crate::limits::MAX_CONSTANT`])
+//! cannot overflow it.
 
 use std::collections::BTreeMap;
 use tpt_mathlib_core::{Expr, Prop, Rel};
@@ -13,8 +15,10 @@ use tpt_mathlib_core::{Expr, Prop, Rel};
 pub struct Row {
     pub coeffs: BTreeMap<String, i128>,
     pub constant: i128,
-    /// `true` for an equality row (`== 0`), `false` for `>= 0`.
+    /// `true` for an equality row (`== 0`).
     pub is_eq: bool,
+    /// `true` for a strict inequality (`> 0`). Ignored when `is_eq`.
+    pub strict: bool,
 }
 
 /// Affine form of an expression: (coefficients, constant).
@@ -62,47 +66,39 @@ fn diff(lhs: &Expr, rhs: &Expr) -> (BTreeMap<String, i128>, i128) {
     combine(affine(lhs), affine(rhs), -1)
 }
 
-/// The row a hypothesis contributes. Strict inequalities are tightened over
-/// the integers.
+/// The row a hypothesis contributes.
 pub fn premise_row(p: &Prop) -> Row {
-    let (coeffs, constant) = match p.rel {
+    match p.rel {
         // rhs - lhs >= 0
-        Rel::Le => diff(&p.rhs, &p.lhs),
-        // rhs - lhs - 1 >= 0
-        Rel::Lt => {
-            let (c, k) = diff(&p.rhs, &p.lhs);
-            (c, k - 1)
-        }
+        Rel::Le => row_of(diff(&p.rhs, &p.lhs), false, false),
+        // rhs - lhs > 0
+        Rel::Lt => row_of(diff(&p.rhs, &p.lhs), false, true),
         // lhs - rhs == 0
-        Rel::Eq => diff(&p.lhs, &p.rhs),
-    };
-    Row {
-        coeffs,
-        constant,
-        is_eq: p.rel == Rel::Eq,
+        Rel::Eq => row_of(diff(&p.lhs, &p.rhs), true, false),
     }
 }
 
 /// The row for the *negation* of a goal that is `Le` or `Lt`.
 ///
-/// * not (lhs <= rhs)  <=>  lhs - rhs - 1 >= 0 over the integers.
+/// * not (lhs <= rhs)  <=>  lhs - rhs > 0.
 /// * not (lhs <  rhs)  <=>  lhs - rhs >= 0.
 ///
 /// Returns `None` for `Eq`, which must be split into two inequalities first.
 pub fn negated_goal_row(goal: &Prop) -> Option<Row> {
-    let (coeffs, constant) = match goal.rel {
-        Rel::Le => {
-            let (c, k) = diff(&goal.lhs, &goal.rhs);
-            (c, k - 1)
-        }
-        Rel::Lt => diff(&goal.lhs, &goal.rhs),
-        Rel::Eq => return None,
-    };
-    Some(Row {
+    match goal.rel {
+        Rel::Le => Some(row_of(diff(&goal.lhs, &goal.rhs), false, true)),
+        Rel::Lt => Some(row_of(diff(&goal.lhs, &goal.rhs), false, false)),
+        Rel::Eq => None,
+    }
+}
+
+fn row_of((coeffs, constant): (BTreeMap<String, i128>, i128), is_eq: bool, strict: bool) -> Row {
+    Row {
         coeffs,
         constant,
-        is_eq: false,
-    })
+        is_eq,
+        strict,
+    }
 }
 
 /// Split a goal into inequalities whose conjunction is the goal.
@@ -115,6 +111,27 @@ pub fn split_goal(goal: &Prop) -> Vec<Prop> {
         ],
         _ => vec![goal.clone()],
     }
+}
+
+/// True when the multipliers prove the rows contradictory over the rationals.
+///
+/// `sum_i m_i * rows_i` must have no variables, and its constant `c` must be
+/// negative. Alternatively `c` may be zero if some strict row has a positive
+/// multiplier: then the sum is strictly positive yet identically zero.
+/// Multipliers of inequality rows must already be non-negative.
+pub fn refutes(rows: &[Row], multipliers: &[i128]) -> bool {
+    let (coeffs, constant) = weighted_sum(rows, multipliers);
+    if !coeffs.is_empty() {
+        return false;
+    }
+    if constant < 0 {
+        return true;
+    }
+    constant == 0
+        && rows
+            .iter()
+            .zip(multipliers)
+            .any(|(row, m)| row.strict && *m > 0)
 }
 
 /// Sum of `multipliers[i] * rows[i]`: returns the variable coefficients that

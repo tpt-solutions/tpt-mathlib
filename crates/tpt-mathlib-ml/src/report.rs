@@ -23,7 +23,7 @@ pub fn render(reports: &[ClauseReport]) -> String {
          Each linear clause from `tpt-ml-proven/docs/contracts/*.tptc` is lowered to the\n\
          core IR. `requires` clauses become hypotheses. `ensures` conjuncts are proved from\n\
          the mapped hypotheses by the tpt-mathlib solver, with a certificate checked by the\n\
-         independent checker. Clauses outside linear integer arithmetic are reported with\n\
+         independent checker. Clauses outside linear arithmetic are reported with\n\
          the reason they cannot be mapped.\n\n",
     );
     let _ = writeln!(

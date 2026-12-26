@@ -39,7 +39,7 @@ $TPT check examples/02-budget-docstring/export.json --format json
 ## Writing your own
 
 A LaTeX theorem uses `\assume{...}` for each hypothesis and one `\show{...}`
-for the goal. Only linear integer arithmetic is supported: `+`, `-`, `\le`,
+for the goal. Only linear arithmetic is supported: `+`, `-`, `\le`,
 `<`, `=`, integer constants, and an integer constant times a term (`2a`,
 `2*a`, `2 \cdot a`).
 

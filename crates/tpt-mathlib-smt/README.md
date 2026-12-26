@@ -5,8 +5,9 @@ and an in-crate entailment decision. This crate decides whether a contract
 holds, and it produces a **certificate** for every success that an independent
 checker can re-verify without the decision.
 
-The decided fragment is quantifier-free linear integer arithmetic. Coefficients
-are bounded (see `limits`) and all arithmetic is exact.
+The decided fragment is quantifier-free linear real arithmetic (QF_LRA): variables
+range over the rationals, and constants are integers. Strict inequalities are not
+tightened. Coefficients are bounded (see `limits`) and all arithmetic is exact.
 
 ## How a proof works
 
@@ -35,7 +36,7 @@ be passed to `tpt-mathlib-ffi`.
 | `verify_with_certificates(&Theorem, &[Certificate])` | Verifies a theorem against externally supplied witnesses |
 | `check_certificate(&Certificate)` | Independent check that does not use the solver |
 | `find_certificate`, `solver_entails` | Lower-level search and entailment, exported from `prove` |
-| `Certificate`, `CERT_FORMAT_VERSION` | Witness type and its JSON format version (`1`) |
+| `Certificate`, `CERT_FORMAT_VERSION` | Witness type and its JSON format version (`2`; version 1 assumed integer tightening and is rejected) |
 | `ProveError`, `CheckError` | Failure reasons |
 | `limits` | Size guards (below) |
 

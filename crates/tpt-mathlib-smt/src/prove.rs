@@ -293,11 +293,10 @@ pub fn find_certificate(premises: &[Prop], goal: &Prop) -> Result<Option<Vec<i64
     Ok(find_farkas_multipliers(&rows))
 }
 
-/// True when `sum m_i rows_i` has no variables and a negative constant.
+/// True when the multipliers refute the rows (see [`crate::rows::refutes`]).
 fn is_witness(rows: &[Row], m: &[i64]) -> bool {
     let mults: Vec<i128> = m.iter().map(|x| i128::from(*x)).collect();
-    let (coeffs, constant) = crate::rows::weighted_sum(rows, &mults);
-    coeffs.is_empty() && constant < 0
+    crate::rows::refutes(rows, &mults)
 }
 
 #[cfg(test)]

@@ -8,9 +8,9 @@
 use tpt_mathlib_core::{Prop, Theorem};
 use tpt_mathlib_smt::certificate::Certificate;
 use tpt_mathlib_smt::prove::{verify_theorem, ProveError};
-use tpt_mathlib_smt::rows::{negated_goal_row, premise_row, weighted_sum, Row};
+use tpt_mathlib_smt::rows::{negated_goal_row, premise_row, refutes, weighted_sum, Row};
 
-/// A linear row as text, e.g. `c - a - 1 ≥ 0`. Positive terms come first, then
+/// A linear row as text, e.g. `c - a ≥ 0` or `c - a > 0` when strict. Positive terms come first, then
 /// negative ones, then the constant, so the row reads the way it is usually
 /// written.
 pub fn render_row(row: &Row) -> String {
@@ -43,7 +43,13 @@ pub fn render_row(row: &Row) -> String {
         }
         text.push_str(body);
     }
-    text.push_str(if row.is_eq { " = 0" } else { " ≥ 0" });
+    text.push_str(if row.is_eq {
+        " = 0"
+    } else if row.strict {
+        " > 0"
+    } else {
+        " ≥ 0"
+    });
     text
 }
 
@@ -60,10 +66,14 @@ fn explain_certificate(cert: &Certificate) -> String {
     let mut out = String::new();
     out.push_str(&format!("Why {goal} holds:\n"));
     out.push_str(&format!(
-        "  Assume the opposite, that {goal} is false. Over whole numbers that\n  \
-         is the same as the single fact  {}  (written as a quantity that must be\n  \
-         zero or more).\n",
-        render_row(&negated)
+        "  Assume the opposite, that {goal} is false. That is the single fact\n  \
+         {}  (a quantity that must be {}).\n",
+        render_row(&negated),
+        if negated.strict {
+            "greater than zero"
+        } else {
+            "zero or more"
+        }
     ));
     out.push_str("  Multiply each fact by its weight and add the results together:\n");
     let labels = cert
@@ -86,7 +96,8 @@ fn explain_certificate(cert: &Certificate) -> String {
         out.push_str("    (no weights: the hypotheses contradict each other on their own)\n");
     }
     let variables_cancel = coeffs.values().all(|c| *c == 0);
-    if constant < 0 && variables_cancel {
+    let refuted = refutes(&rows, &multipliers);
+    if variables_cancel && refuted && constant < 0 {
         out.push_str(&format!(
             "  Every letter cancels out, and what is left is the number {constant}.\n"
         ));
@@ -94,10 +105,17 @@ fn explain_certificate(cert: &Certificate) -> String {
             "  A sum of quantities that are each zero or more cannot be negative,\n  \
              so the assumption is impossible. Therefore the goal holds.\n",
         );
+    } else if variables_cancel && refuted {
+        out.push_str(
+            "  Every letter cancels out, and what is left is the number 0.\n  \
+             A quantity that must be greater than zero has a positive weight, so the\n  \
+             sum is greater than zero, yet it equals zero. The assumption is impossible.\n  \
+             Therefore the goal holds.\n",
+        );
     } else if variables_cancel {
         out.push_str(&format!(
-            "  Every letter cancels out, and the result is {constant}. That is not negative,\n  \
-             so these weights do not prove the goal.\n"
+            "  Every letter cancels out, and the result is {constant}. That does not\n  \
+             contradict the assumption, so these weights do not prove the goal.\n"
         ));
     } else {
         out.push_str(
@@ -150,7 +168,8 @@ mod tests {
         assert!(text.contains("the hypothesis a ≤ c"), "{text}");
         assert!(text.contains("the hypothesis b ≤ d"), "{text}");
         assert!(text.contains("the assumed-false goal"), "{text}");
-        assert!(text.contains("the number -1"), "{text}");
+        assert!(text.contains("the number 0"), "{text}");
+        assert!(text.contains("greater than zero"), "{text}");
         assert!(text.contains("Therefore the goal holds"), "{text}");
     }
 
@@ -163,12 +182,19 @@ mod tests {
             coeffs,
             constant: -1,
             is_eq: false,
+            strict: false,
         };
         assert_eq!(render_row(&row), "c - a - 1 ≥ 0");
+        let strict = Row {
+            strict: true,
+            ..row.clone()
+        };
+        assert_eq!(render_row(&strict), "c - a - 1 > 0");
         let zero = Row {
             coeffs: BTreeMap::new(),
             constant: 0,
             is_eq: true,
+            strict: false,
         };
         assert_eq!(render_row(&zero), "0 = 0");
     }

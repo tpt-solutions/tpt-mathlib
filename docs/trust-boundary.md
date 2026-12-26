@@ -26,9 +26,10 @@ Only these are verified:
   caught. The checker exists to cut that risk down.
 * **The Lean export is faithful.** `tpt-export` maps only the linear fragment
   and fails on anything else, but it trusts the Lean kernel's elaborated type.
-* **The integer semantics match the target.** Strict inequalities are
-  tightened over ℤ. Code over `f64` or ℚ is not covered (see
-  `ffi-target-tpt-math.md`).
+* **The rational semantics match the target.** Variables range over ℚ and
+  strict inequalities are not tightened. Integer inputs are exact in ℚ, so
+  checks on `i64` values are exact. Code over `f64` is not covered, because
+  `f64` rounds and ℚ does not (see `ffi-target-tpt-math.md`).
 * **The wrapped target function is correct.** Wrappers check that its
   *inputs* satisfy `requires` and that `ensures` hold over the inputs. They do
   **not** verify the target's output, so the postcondition is not checked

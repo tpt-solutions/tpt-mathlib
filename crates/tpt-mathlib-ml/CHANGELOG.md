@@ -20,7 +20,7 @@ All notable changes to `tpt-mathlib-ml` are recorded here. The format follows
 
 ### Notes
 - Not yet published. `publish = false` in `Cargo.toml`.
-- Only linear integer arithmetic is in scope. Gradient descent and SGD
+- Only linear arithmetic is in scope. Gradient descent and SGD
   convergence cannot be stated in the IR, so those contracts are reported as
   unmapped.
 - Tests need the `tpt-ml-proven` checkout next to this repository.

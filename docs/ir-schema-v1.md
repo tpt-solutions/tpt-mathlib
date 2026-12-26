@@ -14,8 +14,9 @@ Any other `schema_version` is rejected with `UnsupportedVersion`.
 
 ## Expressions
 
-Linear integer arithmetic only. The only multiplication is by an integer
-constant (`scale`), so every expression is linear by construction.
+Linear arithmetic only, with integer constants. Variables range over the
+rationals. The only multiplication is by an integer constant (`scale`), so every
+expression is linear by construction.
 
 | `kind` | Fields | Meaning |
 | --- | --- | --- |

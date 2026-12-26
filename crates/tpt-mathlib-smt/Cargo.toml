@@ -1,6 +1,6 @@
 [package]
 name = "tpt-mathlib-smt"
-description = "QF_LRA constraint bridge: decides contract entailment exactly over the integers and emits independently checkable certificates"
+description = "QF_LRA constraint bridge: decides contract entailment exactly over the rationals and emits independently checkable certificates"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -5,7 +5,7 @@
 //! * [`verify`] proves mapped `ensures` from mapped `requires` with the solver, and checks linkage.
 //! * [`report`] renders the markdown report.
 //!
-//! Only linear integer arithmetic is in scope. Non-linear clauses are reported,
+//! Only linear arithmetic is in scope. Non-linear clauses are reported,
 //! not guessed at. See `docs/ml-mapping-report.md`.
 
 pub mod lower;

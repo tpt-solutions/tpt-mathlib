@@ -13,7 +13,7 @@ use std::fmt;
 /// Version of the JSON schema emitted and accepted by this crate.
 pub const SCHEMA_VERSION: u32 = 1;
 
-/// A linear integer expression.
+/// A linear expression: integer constants, variables over the rationals.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Expr {

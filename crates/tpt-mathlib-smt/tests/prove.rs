@@ -96,10 +96,23 @@ fn equality_goal_is_split_into_two_certificates() {
 }
 
 #[test]
-fn integer_tightening_proves_x_ge_one_from_x_gt_zero() {
+fn strict_hypothesis_does_not_give_one_over_the_rationals() {
+    // 0 < x does not imply 1 <= x over the rationals (x = 1/2 is a counterexample).
     let premises = vec![Prop::new(Expr::int(0), Rel::Lt, v("x"))];
     let goal = Prop::new(Expr::int(1), Rel::Le, v("x"));
-    assert!(prove_goal(&premises, &goal).is_ok());
+    assert!(matches!(
+        prove_goal(&premises, &goal),
+        Err(ProveError::NotEntailed { .. })
+    ));
+}
+
+#[test]
+fn strict_hypothesis_gives_non_strict_over_the_rationals() {
+    // 0 < x implies 0 <= x, and the witness uses the strict row.
+    let premises = vec![Prop::new(Expr::int(0), Rel::Lt, v("x"))];
+    let goal = Prop::new(Expr::int(0), Rel::Le, v("x"));
+    let certs = prove_goal(&premises, &goal).expect("provable");
+    assert!(check_certificate(&certs[0]).is_ok());
 }
 
 #[test]
@@ -303,5 +316,21 @@ fn verify_with_certificates_requires_a_certificate_for_every_goal() {
     assert!(matches!(
         verify_with_certificates(&t, &[]),
         Err(ProveError::NoCertificate { .. })
+    ));
+}
+
+#[test]
+fn zero_sum_without_a_strict_row_is_not_a_refutation() {
+    // 0 < 0 is false, but a zero sum of non-strict rows proves nothing: the
+    // checker must reject it, because no strict row carries weight.
+    let cert = Certificate {
+        format_version: CERT_FORMAT_VERSION,
+        premises: vec![Prop::new(Expr::int(0), Rel::Le, Expr::int(0))],
+        goal: Prop::new(Expr::int(0), Rel::Lt, Expr::int(0)),
+        multipliers: vec![1, 1],
+    };
+    assert!(matches!(
+        check_certificate(&cert),
+        Err(CheckError::NotContradictory { .. })
     ));
 }

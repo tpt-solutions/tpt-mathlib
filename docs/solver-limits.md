@@ -21,8 +21,9 @@ overflow `i128` or `i64`, the LP gives up and the goal is reported as
 
 ## Semantics
 
-* Variables range over the integers. Strict inequalities are tightened:
-  `l < r` becomes `r − l − 1 ≥ 0`. This is sound for ℤ and not for ℚ.
+* Variables range over the rationals (QF_LRA). Strict inequalities are not
+  tightened, so `0 < x` does not entail `1 ≤ x`. Integer-only entailments that
+  need tightening are answered "no".
 * The decision fails closed. Any exact-arithmetic overflow, or a pivot-cap hit, is
   reported as "not entailed" and never as "entailed". Constraints with
   monomials are refused before they reach the decision.

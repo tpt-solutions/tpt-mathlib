@@ -1,26 +1,26 @@
-//! Entailment decision: does `premises` entail `goal` over the integers?
+//! Entailment decision: does `premises` entail `goal` over the rationals?
 //!
 //! This replaces the tpt-telos Fourier-Motzkin verifier, so the crate no
 //! longer depends on a sibling checkout. The decision is:
 //!
-//! * Strict inequalities are tightened over the integers (`l < r` becomes
-//!   `r - l - 1 >= 0`), and the negated goal is written as one more row.
-//! * The system `rows >= 0` (equalities `== 0`) is infeasible over the
-//!   rationals exactly when a Farkas witness exists. [`crate::lp`] finds one
-//!   with exact simplex arithmetic.
+//! * Strict inequalities stay strict (`l < r` is the row `r - l > 0`), and the
+//!   negated goal is written as one more row.
+//! * The system of rows is infeasible over the rationals exactly when a Farkas
+//!   witness exists. [`crate::lp`] finds one with exact simplex arithmetic.
 //!
-//! Rational infeasibility implies integer infeasibility, so a "yes" is sound
-//! for the integers. The converse does not hold: some integer-only entailments
-//! are not rational ones, and those are answered "no". That is the fail-closed
-//! direction. A "yes" is not trusted on its own: [`crate::prove`] turns it into
-//! a witness that [`crate::check_certificate`] re-verifies without this module.
-//! If the exact arithmetic would overflow, the answer is also "no".
+//! Integer entailments are a subset of rational ones, so a "yes" also holds
+//! over the integers for integer-valued variables. The converse does not hold:
+//! an entailment that needs integer tightening (such as `0 < x` giving `1 <= x`)
+//! is answered "no". That is the fail-closed direction. A "yes" is not trusted on
+//! its own: [`crate::prove`] turns it into a witness that
+//! [`crate::check_certificate`] re-verifies without this module. If the exact
+//! arithmetic would overflow, the answer is also "no".
 
 use crate::lp::find_farkas_multipliers;
 use crate::rows::{negated_goal_row, premise_row, split_goal, Row};
 use tpt_mathlib_core::Prop;
 
-/// Whether `premises` entail `goal` over the integers. Equality goals must be
+/// Whether `premises` entail `goal` over the rationals. Equality goals must be
 /// entailed on both sides.
 pub fn entails(premises: &[Prop], goal: &Prop) -> bool {
     split_goal(goal)
@@ -69,11 +69,27 @@ mod tests {
     }
 
     #[test]
-    fn integer_tightening_is_used() {
-        // x > 0 entails x >= 1 only over the integers.
+    fn strict_inequality_is_not_tightened() {
+        // x > 0 does not entail x >= 1 over the rationals (x = 1/2).
         let premises = vec![Prop::new(Expr::int(0), Rel::Lt, v("x"))];
         let goal = Prop::new(Expr::int(1), Rel::Le, v("x"));
+        assert!(!entails(&premises, &goal));
+    }
+
+    #[test]
+    fn strict_hypothesis_entails_non_strict_goal() {
+        // x > 0 entails x >= 0, and the witness needs the strict row.
+        let premises = vec![Prop::new(Expr::int(0), Rel::Lt, v("x"))];
+        let goal = Prop::new(Expr::int(0), Rel::Le, v("x"));
         assert!(entails(&premises, &goal));
+    }
+
+    #[test]
+    fn strict_goal_needs_a_strict_hypothesis() {
+        // x >= 0 does not entail x > 0 (x = 0).
+        let premises = vec![Prop::new(Expr::int(0), Rel::Le, v("x"))];
+        let goal = Prop::new(Expr::int(0), Rel::Lt, v("x"));
+        assert!(!entails(&premises, &goal));
     }
 
     #[test]

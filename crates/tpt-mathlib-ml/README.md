@@ -3,7 +3,7 @@
 Maps the linear contracts of [tpt-ml-proven](../../../tpt-ml-proven) onto the
 [core IR](../tpt-mathlib-core/README.md), proves the mapped clauses with the
 [solver](../tpt-mathlib-smt/README.md), and reports every clause that could not
-be mapped. Only linear integer arithmetic is in scope. A non-linear clause is
+be mapped. Only linear arithmetic is in scope. A non-linear clause is
 reported, not guessed at.
 
 ## Pipeline

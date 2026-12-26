@@ -2,7 +2,7 @@
 //!
 //! The clause language is a superset of ours: it has products, division,
 //! function calls, booleans and decimals. This module accepts the part that
-//! is linear integer arithmetic and records why each remaining piece is not.
+//! is linear arithmetic and records why each remaining piece is not.
 //!
 //! Soundness: a clause is only ever reported as mapped when every piece of it
 //! that was mapped is a faithful linear-integer statement. Dropped pieces are

@@ -5,6 +5,13 @@ All notable changes to `tpt-mathlib-smt` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Semantics are now over the rationals (QF_LRA). Strict inequalities are no
+  longer tightened by one over the integers, so `0 < x` does not entail `1 <= x`.
+  Witnesses may refute a system with a zero constant when a strict row has a
+  positive weight. `CERT_FORMAT_VERSION` is now `2`; version 1 certificates are
+  rejected.
+
 ### Added
 - Contract proving: `prove_goal`, `verify_theorem`, and `entails`
   (`decide.rs`), an in-crate entailment decision over exact rationals.

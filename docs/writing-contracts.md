@@ -7,7 +7,9 @@ theorem the checker accepts.
 
 ## 1. Say it in linear arithmetic
 
-The checker handles linear integer arithmetic over named variables:
+The checker handles linear arithmetic over named variables. Constants are
+integers, and variables range over the rationals. So `0 < x` proves `0 <= x`,
+but it does not prove `1 <= x`; state `1 <= x` as a requirement if you need it:
 
 | Allowed | Example |
 | --- | --- |

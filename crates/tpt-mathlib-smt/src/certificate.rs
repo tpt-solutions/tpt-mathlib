@@ -10,18 +10,26 @@
 //! ```
 //!
 //! then the premises and the negated goal cannot all hold, so the goal is
-//! implied. Integer tightening is already built into the rows.
+//! implied.
+//!
+//! Variables range over the rationals, so a strict row (`P_i > 0`) is not
+//! tightened. If the combination reduces to the constant `0`, it is still a
+//! refutation when some strict row has a positive multiplier: the sum is then
+//! strictly positive, yet identically zero. See [`crate::rows::refutes`].
 //!
 //! [`check_certificate`] verifies this identity by direct arithmetic on the
 //! core IR. It does not call the decision procedure, so it is a second, independent
 //! check of anything the solver accepted.
 
-use crate::rows::{negated_goal_row, premise_row, weighted_sum, Row};
+use crate::rows::{negated_goal_row, premise_row, refutes, weighted_sum, Row};
 use serde::{Deserialize, Serialize};
 use tpt_mathlib_core::Prop;
 
 /// Version of the certificate JSON format.
-pub const CERT_FORMAT_VERSION: u32 = 1;
+///
+/// Version 2 is over the rationals (no integer tightening of strict rows).
+/// Version 1 witnesses assumed tightening, so they are rejected.
+pub const CERT_FORMAT_VERSION: u32 = 2;
 
 /// Largest multiplier magnitude the checker accepts (2^40).
 pub const MAX_CHECKED_MULTIPLIER: u64 = 1 << 40;
@@ -136,7 +144,7 @@ pub fn check_certificate(cert: &Certificate) -> Result<(), CheckError> {
             variables: coeffs.into_keys().collect(),
         });
     }
-    if constant >= 0 {
+    if !refutes(&rows, &multipliers) {
         return Err(CheckError::NotContradictory { constant });
     }
     Ok(())

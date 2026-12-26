@@ -94,10 +94,11 @@ impl<P: LlmProvider> LlmAgent<P> {
 pub fn build_prompt(theorem: &Theorem, feedback: Option<&str>) -> String {
     let mut s = String::new();
     s.push_str(
-        "You are supplying proof witnesses for linear integer arithmetic.\n\
+        "You are supplying proof witnesses for linear arithmetic over the rationals.\n\
          For each goal below, give Farkas multipliers over the hypotheses followed by \
-         the negated goal, so that the weighted sum of the rows is a negative constant \
-         with no variables. Inequality multipliers must be >= 0.\n\
+         the negated goal, so that the weighted sum of the rows has no variables and is \
+         either a negative constant, or zero with a positive multiplier on a strict row \
+         (a row written with `<` or the negated `<=` goal). Inequality multipliers must be >= 0.\n\
          Reply with JSON only, in the form {\"multipliers\": [[...], ...]}, \
          one array per goal, in the order given, each of length hypotheses + 1.\n\n",
     );

@@ -12,7 +12,8 @@
 //!         | '<=' | '<' | '>=' | '>' | '==' | '=' | '≤' | '≥' | '<' ...
 //! ```
 //!
-//! Only linear integer arithmetic is accepted. A constant may multiply a term
+//! Only linear arithmetic is accepted, with integer constants and variables over
+//! the rationals. A constant may multiply a term
 //! (`2a`, `2*a`, `2 \\cdot (a + b)`, `a * 2`); a variable times a variable is
 //! rejected.
 

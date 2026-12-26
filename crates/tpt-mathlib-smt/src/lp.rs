@@ -8,6 +8,8 @@
 //!   `p_i - q_i` with `p_i, q_i >= 0`).
 //! * For every variable `v`: `sum_i coeff_i(v) * λ_i = 0`.
 //! * `sum_i constant_i * λ_i <= -1`, so the weighted sum is a negative constant.
+//!   Or, for a strict row, the constant is zero and the strict multipliers sum
+//!   to one, so the weighted sum is strictly positive yet identically zero.
 //!
 //! Such a `λ` is a Farkas witness. Phase I of the simplex method decides
 //! feasibility with Bland's rule (no cycling). Arithmetic is exact rational
@@ -93,10 +95,23 @@ impl Q {
     }
 }
 
-/// Find integer Farkas multipliers for `rows` (premises first, negated goal
-/// last), of any magnitude. Returns `None` if no witness exists or the exact
-/// arithmetic would overflow `i128`/`i64`.
+/// Which contradiction the witness must show (see [`crate::rows::refutes`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Case {
+    /// The combination reduces to a constant `c <= -1`.
+    Negative,
+    /// The combination reduces to `0`, and strict rows have multipliers summing to 1.
+    ZeroStrict,
+}
+
+/// Find Farkas multipliers for `rows` (premises first, negated goal last), of
+/// any magnitude. Returns `None` if no witness exists or the exact arithmetic
+/// would overflow `i128`/`i64`.
 pub fn find_farkas_multipliers(rows: &[Row]) -> Option<Vec<i64>> {
+    solve_farkas(rows, Case::Negative).or_else(|| solve_farkas(rows, Case::ZeroStrict))
+}
+
+fn solve_farkas(rows: &[Row], case: Case) -> Option<Vec<i64>> {
     // Column layout: for each row a "positive" column; for each equality row
     // also a "negative" column; then one slack column for the constant bound.
     let mut pos = Vec::with_capacity(rows.len());
@@ -119,7 +134,11 @@ pub fn find_farkas_multipliers(rows: &[Row]) -> Option<Vec<i64>> {
     let mut vars: Vec<&String> = rows.iter().flat_map(|r| r.coeffs.keys()).collect();
     vars.sort();
     vars.dedup();
-    let m = vars.len() + 1;
+    let m = vars.len()
+        + match case {
+            Case::Negative => 1,
+            Case::ZeroStrict => 2,
+        };
 
     // Each equation: (coefficients over the real columns, right-hand side).
     let mut eqs: Vec<(Vec<Q>, Q)> = Vec::with_capacity(m);
@@ -135,7 +154,7 @@ pub fn find_farkas_multipliers(rows: &[Row]) -> Option<Vec<i64>> {
         }
         eqs.push((eq, Q::int(0)));
     }
-    // -sum_i k_i λ_i - s = 1
+    // The constant bound: -sum_i k_i λ_i = rhs.
     let mut bound = vec![Q::int(0); ncols];
     for (i, row) in rows.iter().enumerate() {
         bound[pos[i]] = Q::int(-row.constant);
@@ -143,8 +162,24 @@ pub fn find_farkas_multipliers(rows: &[Row]) -> Option<Vec<i64>> {
             bound[q] = Q::int(row.constant);
         }
     }
-    bound[slack] = Q::int(-1);
-    eqs.push((bound, Q::int(1)));
+    match case {
+        Case::Negative => {
+            // -sum_i k_i λ_i - s = 1, so the constant is at most -1.
+            bound[slack] = Q::int(-1);
+            eqs.push((bound, Q::int(1)));
+        }
+        Case::ZeroStrict => {
+            // sum_i k_i λ_i = 0, and the strict multipliers sum to 1.
+            eqs.push((bound, Q::int(0)));
+            let mut strict_sum = vec![Q::int(0); ncols];
+            for (i, row) in rows.iter().enumerate() {
+                if row.strict {
+                    strict_sum[pos[i]] = Q::int(1);
+                }
+            }
+            eqs.push((strict_sum, Q::int(1)));
+        }
+    }
 
     // Make every right-hand side non-negative, then add one artificial column
     // per equation (the initial basis).
@@ -309,10 +344,10 @@ mod tests {
         rows.push(negated_goal_row(&goal).unwrap());
         let m = find_farkas_multipliers(&rows).expect("witness exists");
         let mults: Vec<i128> = m.iter().map(|x| i128::from(*x)).collect();
-        let (coeffs, constant) = crate::rows::weighted_sum(&rows, &mults);
+        let (coeffs, _constant) = crate::rows::weighted_sum(&rows, &mults);
         let empty: BTreeMap<String, i128> = BTreeMap::new();
         assert_eq!(coeffs, empty);
-        assert!(constant < 0);
+        assert!(crate::rows::refutes(&rows, &mults));
         // Inequality rows carry non-negative multipliers.
         for (row, mu) in rows.iter().zip(&m) {
             if !row.is_eq {
