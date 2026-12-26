@@ -1,9 +1,11 @@
 # tpt-mathlib
 
-A pure-Rust toolkit that treats formal mathematics (Lean 4 / Mathlib) as a
-compilation source. It reads formal linear-arithmetic specifications, proves
-their contracts with a self-contained solver, and emits Rust that carries
-`requires`/`ensures` checks.
+A pure-Rust toolkit that treats formal linear-arithmetic specifications as a
+compilation source. It reads them from JSON (or from a Lean 4 export, or from
+LaTeX and docstring inputs), proves their contracts with a self-contained
+solver, and emits Rust that carries `requires`/`ensures` checks. There is no
+Mathlib integration yet: the Lean export covers declarations in a plain Lean 4
+project.
 
 Licence: MIT OR Apache-2.0 (TPT Solutions). Dependencies must be MIT, BSD, ISC,
 Zlib, Unicode, or dual MIT/Apache-2.0. Apache-2.0-only dependencies are banned

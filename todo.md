@@ -15,7 +15,7 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 - [x] Add `deny.toml` (`cargo-deny`): ban Apache-only licences, allow MIT/BSD/Zlib and dual MIT/Apache
 - [x] Add CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `cargo deny check`
 - [x] Add `CONTRIBUTING.md` and `CHANGELOG.md`
-- [ ] Decide and record the pinned Lean/Mathlib version (open question)
+- [x] Decide and record the pinned Lean/Mathlib version — decided: no Mathlib pin; README reworded and the Lean project has no Mathlib dependency
 
 ## Phase 1: End-to-End Spine (1–2 weeks)
 
@@ -81,9 +81,11 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 ## Phase 4: FFI Bridges (`tpt-mathlib-ffi`)
 
 - [x] Define the target interface for `tpt-math` (first target)
+- [x] Real-valued IR: the solver and the certificate checker work over the rationals (QF_LRA). Strict inequalities are no longer tightened; certificate format 2 adds the zero-sum strict refutation and rejects format 1
 - [x] Generate safe Rust wrappers with matching `requires`/`ensures` annotations
 - [x] Generate contract-check wrappers that fail closed in release builds (configurable)
-- [ ] Add a generated-code test suite against `tpt-math` APIs — **blocked**: tpt-math is `f64` and the IR is integer arithmetic (see `docs/ffi-target-tpt-math.md`)
+- [x] Add a generated-code test suite against the exact `tpt-math-exact` target (`emit_exact_checked_wrapper`; tests in `crates/tpt-mathlib-ffi/tests/compile_run.rs`, CI checks out `tpt-math`)
+- [ ] Add a generated-code test suite against tpt-math's `f64` APIs — **blocked**: tpt-math is `f64`, which rounds; the IR is now over the rationals, but a rounding policy is still needed (see `docs/ffi-target-tpt-math.md`)
 - [ ] Add a `tpt-rust6` target when that repo's API is confirmed — assessed in `docs/ffi-target-tpt-rust6.md`: the repo is present but is `f64` throughout, so the same integer/float decision as tpt-math is needed first
 - [x] Document the trust boundary (what is verified vs. what is assumed)
 
@@ -120,6 +122,8 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 
 ## Phase 8: Ecosystem Integration
 
+Skipped for now (decided by the owner). The items below stay open and are not planned.
+
 - [ ] Integrate verified wrappers into `tpt-math` — **blocked** (see Phase 4); also changes another repository, so it needs your approval
 - [ ] Integrate ML mappings into `tpt-ml-proven` — **needs your approval**: it changes another repository. The mappings are in `tpt-mathlib-ml`
 - [ ] Integrate tooling into `tpt-rust6` for scientific workloads — **needs your approval** (changes another repo) and the integer/float decision in `docs/ffi-target-tpt-rust6.md`
@@ -135,14 +139,14 @@ features, innovation, and adoption.
 - [x] Check out `tpt-ml-proven` in CI (`tpt-mathlib-ml` dev-dependencies need it)
 - [x] Add connect and request timeouts to the Claude HTTP client
 - [x] Correct stale README and `phase-status.md` claims (ML status, tag status)
-- [ ] Confirm the CI workflow passes on GitHub (the new checkout cannot be run locally)
+- [x] Confirm the CI workflow passes on GitHub — run 51998535409 (`master`, 8e47f25): `check (ubuntu-latest)` and `check (windows-latest)` both succeeded; the Windows job skipped the steps gated to Ubuntu (VS Code tests, playground, template, cargo-deny, licence policy)
 - [x] Align the MSRV: `rust-version` is now 1.100.1, matching the pinned toolchain CI tests
 - [x] CI format check covers only this repo's crates; `cargo fmt --all` was also formatting the sibling `tpt-telos` checkout
 - [x] Tell the `tpt-telos` owner: 9 files are not rustfmt-clean at HEAD, and `tpt-telos-ir/src/extract.rs:832` has an unreachable pattern warning — no longer applicable: tpt-mathlib no longer depends on tpt-telos, and tpt-telos passed `cargo fmt --check` when re-checked
 - [x] Cap LLM spend: `LlmAgent::with_call_budget` caps total provider calls across a batch (`AgentError::BudgetExceeded`)
 
 ### 9B. Decisions
-- [ ] Decide the Lean/Mathlib pin, or reword "Mathlib" in the README if no Mathlib integration is planned
+- [x] Decide the Lean/Mathlib pin, or reword "Mathlib" in the README if no Mathlib integration is planned — decided: reworded the README; no pin
 
 ### 9C. Usability and automation
 - [x] CLI: `formalize` command for LaTeX and docstring inputs (exposes `StaticAgent`)
@@ -178,10 +182,10 @@ features, innovation, and adoption.
 - [ ] Run the composite action and the Windows CI job on GitHub once the repository exists
 - [x] CI step that builds the `verified-crate` template against this checkout. Run locally; first run on GitHub still to confirm
 - [ ] Review `explain` wording with a reader who has not seen Farkas certificates
-- [ ] The Lean Mathlib pin is still open, so the README's "Mathlib" name still overstates what the project does
+- [x] The README's "Mathlib" claim is removed; there is no Mathlib integration
 
 ## Open Questions
 
-- [ ] Which Lean/Mathlib version to pin (Phase 0 / 1C)
+- [x] Which Lean/Mathlib version to pin (Phase 0 / 1C) — no pin; decision recorded in Phase 0
 - [ ] Location and status of `tpt-ml-proven` (Phase 6)
 - [ ] Location and API of `tpt-rust6` (Phase 4 / 8)
