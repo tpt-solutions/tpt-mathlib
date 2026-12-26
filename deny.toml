@@ -37,7 +37,7 @@ confidence-threshold = 0.9
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
-# Path dependencies (the sibling tpt-telos checkout and this workspace) have no
+# Path dependencies (the sibling tpt-ml-proven checkout and this workspace) have no
 # version requirement; they are not wildcards from crates.io.
 allow-wildcard-paths = true
 

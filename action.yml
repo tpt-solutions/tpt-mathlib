@@ -1,7 +1,7 @@
 # Composite action: verify a tpt-mathlib export and write SARIF for code scanning.
 #
-# The solver is a path dependency on the sibling tpt-telos repository, so this
-# action checks out tpt-mathlib and tpt-telos itself. The calling workflow must
+# This action checks out tpt-mathlib itself; the solver is built in-crate, so no
+# other repository is needed. The calling workflow must
 # check out its own repository (which holds the export) first, and should upload
 # the SARIF file with github/codeql-action/upload-sarif. Example:
 #
@@ -27,10 +27,6 @@ inputs:
     description: tpt-mathlib git ref to build.
     required: false
     default: master
-  telos-ref:
-    description: tpt-telos git ref to build against.
-    required: false
-    default: master
 outputs:
   sarif:
     description: Path of the SARIF report written by the check.
@@ -43,11 +39,6 @@ runs:
         repository: tpt-solutions/tpt-mathlib
         ref: ${{ inputs.mathlib-ref }}
         path: tpt-mathlib-action
-    - uses: actions/checkout@v4
-      with:
-        repository: tpt-solutions/tpt-telos
-        ref: ${{ inputs.telos-ref }}
-        path: tpt-telos
     - uses: dtolnay/rust-toolchain@master
       with:
         toolchain: 1.100.1

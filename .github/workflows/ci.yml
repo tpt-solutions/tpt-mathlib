@@ -18,11 +18,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: tpt-mathlib
-      # The solver and IR are path dependencies on the sibling tpt-telos repo.
-      - uses: actions/checkout@v4
-        with:
-          repository: tpt-solutions/tpt-telos
-          path: tpt-telos
       # tpt-mathlib-ml's dev-dependencies are path dependencies on the sibling
       # tpt-ml-proven checkout (../../../tpt-ml-proven). Cargo loads every
       # workspace manifest, so the checkout must exist or the whole workspace fails.
@@ -35,7 +30,7 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
       # Named packages, not --all: `cargo fmt --all` also formats the sibling
-      # tpt-telos checkout, which is not this repo's code. Add new crates here.
+      # tpt-ml-proven checkout, which is not this repo's code. Add new crates here.
       - name: Format
         working-directory: tpt-mathlib
         run: >
@@ -49,6 +44,11 @@ jobs:
       - name: Test
         working-directory: tpt-mathlib
         run: cargo test --workspace
+      # The VS Code extension's parsing tests run under plain Node (no npm deps).
+      - name: VS Code extension tests
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: tpt-mathlib/editors/vscode
+        run: npm test
       # The browser playground is WebAssembly. Build it and run its Node test
       # (playground/test.mjs) against the real module. Linux only: Node is preinstalled there.
       - name: Playground (WebAssembly)
