@@ -1,21 +1,21 @@
 # tpt-mathlib-smt
 
 The constraint bridge between the [core IR](../tpt-mathlib-core/README.md)
-and the [tpt-telos](https://github.com/tpt-solutions/tpt-telos)
-Fourier-Motzkin solver. This crate decides whether a contract holds, and it
-produces a **certificate** for every success that an independent checker can
-re-verify without the solver.
+and an in-crate entailment decision. This crate decides whether a contract
+holds, and it produces a **certificate** for every success that an independent
+checker can re-verify without the decision.
 
-The IR uses integer (`i64`) coefficients, so the decided fragment is
-quantifier-free linear integer arithmetic.
+The decided fragment is quantifier-free linear integer arithmetic. Coefficients
+are bounded (see `limits`) and all arithmetic is exact.
 
 ## How a proof works
 
-1. **Lower.** Each `Prop` is turned into linear constraint rows (`lower`,
-   `rows`). Each `ensures` goal is split into its conjuncts (`split_goal`).
-2. **Solve.** The tpt-telos verifier decides whether the `requires` clauses
-   entail each conjunct. Entailment is checked by refutation: the negated goal
-   is added to the premises.
+1. **Lower.** Each `Prop` is turned into linear constraint rows (`rows`). Each
+   `ensures` goal is split into its conjuncts (`split_goal`).
+2. **Decide.** `decide::entails` checks whether the `requires` clauses entail
+   each conjunct. Entailment is checked by refutation: the negated goal is added
+   to the premises, and the system is infeasible over the rationals exactly
+   when a Farkas witness exists (`lp.rs`).
 3. **Certify.** A refutation is a set of non-negative multipliers over the
    rows whose weighted sum is a contradiction, a Farkas witness. The multipliers
    are stored in a `Certificate`.
@@ -67,20 +67,17 @@ bounds are refused before any work is done (see
 | `MAX_PREMISES` | 12 | Hypotheses per proof obligation |
 | `MAX_VARIABLES` | 16 | Distinct variables per obligation |
 | `MAX_CONSTANT` | 2^40 | Largest absolute integer constant |
-| `MAX_MULTIPLIER` | 4 | Largest multiplier the certificate search tries |
-| `MAX_SEARCH_STEPS` | 2,000,000 | Candidate multiplier vectors per goal |
+| `MAX_MULTIPLIER` | 4 | Largest multiplier the enumerative search tries; larger weights come from the exact LP fallback (`lp.rs`) |
+| `MAX_SEARCH_STEPS` | 2,000,000 | Candidate multiplier vectors the enumeration may try per goal; a larger space goes straight to the LP |
 
 ## Dependencies
 
 * `tpt-mathlib-core`.
-* `tpt-telos-ir` and `tpt-telos-verifier`, path dependencies on the sibling
-  checkout at `../tpt-telos`.
 * `serde` and `serde_json`, for the certificate format.
 * `proptest` (dev only). Its soundness properties check that accepted
   certificates are never wrong.
 
-There are no feature flags. The `tpt-telos` checkout must sit next to this
-repository for the crate to build.
+There are no feature flags, and no sibling checkout is needed.
 
 ## Testing
 

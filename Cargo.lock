@@ -1302,8 +1302,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tpt-mathlib-core",
- "tpt-telos-ir",
- "tpt-telos-verifier",
 ]
 
 [[package]]
@@ -1360,24 +1358,6 @@ name = "tpt-ml-proven-trees"
 version = "0.0.0"
 dependencies = [
  "tpt-ml-proven-core",
-]
-
-[[package]]
-name = "tpt-telos-ir"
-version = "0.3.0"
-dependencies = [
- "tpt-telos-parser",
-]
-
-[[package]]
-name = "tpt-telos-parser"
-version = "0.3.0"
-
-[[package]]
-name = "tpt-telos-verifier"
-version = "0.3.0"
-dependencies = [
- "tpt-telos-ir",
 ]
 
 [[package]]

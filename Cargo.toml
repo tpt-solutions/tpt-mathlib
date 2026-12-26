@@ -27,11 +27,6 @@ tpt-mathlib-ffi = { path = "crates/tpt-mathlib-ffi" }
 tpt-mathlib-agent = { path = "crates/tpt-mathlib-agent" }
 tpt-mathlib-tools = { path = "crates/tpt-mathlib-tools" }
 
-# Path dependency on the sibling tpt-telos checkout (Fourier-Motzkin solver and IR).
-# Expects tpt-telos to be checked out next to this repository (../tpt-telos).
-tpt-telos-ir = { path = "../tpt-telos/crates/tpt-telos-ir" }
-tpt-telos-verifier = { path = "../tpt-telos/crates/tpt-telos-verifier" }
-
 # Third-party (all MIT OR Apache-2.0 or MIT-only; see deny.toml)
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

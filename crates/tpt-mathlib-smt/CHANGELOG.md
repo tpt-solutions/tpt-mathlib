@@ -6,8 +6,8 @@ All notable changes to `tpt-mathlib-smt` are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
-- Contract proving through the tpt-telos Fourier-Motzkin solver: `prove_goal`,
-  `verify_theorem`, and `solver_entails`.
+- Contract proving: `prove_goal`, `verify_theorem`, and `entails`
+  (`decide.rs`), an in-crate entailment decision over exact rationals.
 - Farkas `Certificate`s with a JSON format (`CERT_FORMAT_VERSION` 1), and
   `check_certificate`, an independent checker that does not call the solver.
 - `verify_with_certificates` for externally supplied witnesses.
@@ -20,5 +20,6 @@ All notable changes to `tpt-mathlib-smt` are recorded here. The format follows
 
 ### Notes
 - Not yet published. `publish = false` in `Cargo.toml`. See `docs/phase-status.md`.
-- Exact rational arithmetic (`num-rational`) is not implemented. The tpt-telos
-  IR uses `i64` coefficients, so the change belongs in tpt-telos.
+- The tpt-telos dependency was replaced by the in-crate decision (`decide.rs`,
+  `lp.rs`). Exact arithmetic uses `i128` rationals. `num-rational` is not used.
+- `lower.rs` (the tpt-telos lowering) was removed with the dependency.

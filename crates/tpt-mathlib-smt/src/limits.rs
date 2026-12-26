@@ -13,9 +13,12 @@ pub const MAX_VARIABLES: usize = 16;
 /// coefficient far inside the `i64` range used by the solver.
 pub const MAX_CONSTANT: i64 = 1 << 40;
 
-/// Largest absolute multiplier the certificate search will try.
+/// Largest absolute multiplier the enumerative certificate search tries. Past
+/// this, the search falls back to the exact LP in [`crate::lp`], which finds
+/// multipliers of any size.
 pub const MAX_MULTIPLIER: i64 = 4;
 
-/// Upper bound on candidate multiplier vectors the certificate search may
-/// enumerate for one goal before giving up.
+/// Upper bound on candidate multiplier vectors the enumerative certificate
+/// search may try for one goal. A larger space skips enumeration and goes
+/// straight to the LP fallback.
 pub const MAX_SEARCH_STEPS: u64 = 2_000_000;

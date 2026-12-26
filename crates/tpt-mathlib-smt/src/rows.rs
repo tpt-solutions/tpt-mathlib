@@ -1,7 +1,7 @@
-//! Linear rows over the core IR, computed without the telos solver.
+//! Linear rows over the core IR, computed without any solver.
 //!
 //! Both the certificate *search* and the independent certificate *checker*
-//! use this module, and neither depends on `tpt-telos`. A [`Row`] is
+//! use this module, and neither depends on the decision procedure. A [`Row`] is
 //! `sum(coeff[v] * v) + constant  (>= 0 or == 0)`. Arithmetic is in `i128`,
 //! so the inputs (which are bounded by [`crate::limits::MAX_CONSTANT`]) cannot
 //! overflow it.

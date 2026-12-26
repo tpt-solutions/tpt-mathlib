@@ -3,22 +3,23 @@
 //! The pipeline for one goal `premises ⊢ goal`:
 //!
 //! 1. Size-guard the obligation ([`crate::limits`]).
-//! 2. Ask the tpt-telos Fourier-Motzkin solver whether the goal is entailed.
+//! 2. Decide whether the goal is entailed ([`crate::decide::entails`]).
 //!    It is the decision procedure: if it says "no", we stop.
-//! 3. Search for a Farkas certificate ([`find_certificate`]), with small
-//!    multipliers. The search is complete only within
-//!    [`MAX_MULTIPLIER`]; a miss is reported as [`ProveError::NoCertificate`].
+//! 3. Search for a Farkas certificate ([`find_certificate`]): first with small
+//!    multipliers (up to [`MAX_MULTIPLIER`]), then with an exact LP that
+//!    finds multipliers of any size ([`crate::lp`]). A miss is reported as
+//!    [`ProveError::NoCertificate`].
 //! 4. Re-check the certificate with [`check_certificate`], which does not use
 //!    the solver, before returning it.
 
 use crate::certificate::{check_certificate, Certificate, CheckError, CERT_FORMAT_VERSION};
+use crate::decide::entails;
 use crate::limits::{MAX_CONSTANT, MAX_MULTIPLIER, MAX_PREMISES, MAX_SEARCH_STEPS, MAX_VARIABLES};
-use crate::lower;
+use crate::lp::find_farkas_multipliers;
 use crate::rows::{negated_goal_row, premise_row, split_goal, Row};
 use std::collections::BTreeSet;
 use std::fmt;
 use tpt_mathlib_core::{Expr, Prop, Theorem};
-use tpt_telos_ir::Constraint;
 
 /// Why a proof obligation was not discharged.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -107,7 +108,8 @@ pub fn verify_theorem(theorem: &Theorem) -> Result<VerifiedTheorem, ProveError> 
 /// there must be a certificate with the same premises and goal that:
 ///
 /// 1. passes [`check_certificate`], the solver-free checker, and
-/// 2. agrees with the tpt-telos solver that the goal is entailed.
+/// 2. agrees with the entailment decision ([`crate::decide::entails`]) that
+///    the goal is entailed.
 ///
 /// Extra certificates are ignored. Any failure rejects the whole theorem.
 pub fn verify_with_certificates(
@@ -130,7 +132,7 @@ pub fn verify_with_certificates(
                 goal: g.to_string(),
                 reason,
             })?;
-            if !solver_entails(requires, &g) {
+            if !entails(requires, &g) {
                 return Err(ProveError::NotEntailed {
                     goal: g.to_string(),
                 });
@@ -144,24 +146,13 @@ pub fn verify_with_certificates(
     })
 }
 
-/// Whether the tpt-telos Fourier-Motzkin solver reports that `premises`
-/// entail `goal`. Equality goals must be entailed on both sides.
-pub fn solver_entails(premises: &[Prop], goal: &Prop) -> bool {
-    let lowered: Vec<Constraint> = premises.iter().map(lower::constraint).collect();
-    split_goal(goal)
-        .iter()
-        .all(|g| tpt_telos_verifier::entails(&lowered, &lower::constraint(g)))
-}
-
 /// Prove one goal from a conjunction of premises. Equality goals yield two
 /// certificates; every other goal yields one.
 pub fn prove_goal(premises: &[Prop], goal: &Prop) -> Result<Vec<Certificate>, ProveError> {
     guard(premises, goal)?;
     let mut out = Vec::new();
     for g in split_goal(goal) {
-        let lowered: Vec<Constraint> = premises.iter().map(lower::constraint).collect();
-        let concl = lower::constraint(&g);
-        if !tpt_telos_verifier::entails(&lowered, &concl) {
+        if !entails(premises, &g) {
             return Err(ProveError::NotEntailed {
                 goal: g.to_string(),
             });
@@ -240,10 +231,19 @@ fn coefficient_bound(e: &Expr) -> u128 {
     }
 }
 
-/// Search for Farkas multipliers for one inequality goal. Returns `Ok(None)`
-/// if none exists with all multipliers in `[-MAX_MULTIPLIER, MAX_MULTIPLIER]`.
+/// Search for Farkas multipliers for one inequality goal.
 ///
-/// Returns `Err(TooLarge)` if the search space exceeds [`MAX_SEARCH_STEPS`].
+/// Two stages:
+///
+/// 1. Enumerate multipliers in `[-MAX_MULTIPLIER, MAX_MULTIPLIER]`, when that
+///    search space is within [`MAX_SEARCH_STEPS`]. This yields the smallest
+///    witness it can find.
+/// 2. If the enumeration finds nothing, or the space is too large to enumerate,
+///    solve for the multipliers exactly with the LP in [`crate::lp`]. This
+///    reaches multipliers of any size (for example `5x <= 25` from `x <= 5`).
+///
+/// Returns `Ok(None)` if neither stage finds a witness. Every witness is
+/// re-checked by [`check_certificate`] before it is accepted.
 pub fn find_certificate(premises: &[Prop], goal: &Prop) -> Result<Option<Vec<i64>>, ProveError> {
     let mut rows: Vec<Row> = premises.iter().map(premise_row).collect();
     let neg = negated_goal_row(goal).ok_or_else(|| ProveError::Internal {
@@ -267,33 +267,30 @@ pub fn find_certificate(premises: &[Prop], goal: &Prop) -> Result<Option<Vec<i64
         .map(|(lo, hi)| (hi - lo + 1) as u64)
         .try_fold(1u64, |acc, n| acc.checked_mul(n))
         .unwrap_or(u64::MAX);
-    if total > MAX_SEARCH_STEPS {
-        return Err(ProveError::TooLarge {
-            what: "certificate search space",
-            limit: MAX_SEARCH_STEPS,
-            actual: total,
-        });
+
+    if total <= MAX_SEARCH_STEPS {
+        let mut m: Vec<i64> = ranges.iter().map(|(lo, _)| *lo).collect();
+        loop {
+            if is_witness(&rows, &m) {
+                return Ok(Some(m));
+            }
+            // Odometer increment.
+            let mut i = 0;
+            loop {
+                if i == m.len() {
+                    return Ok(find_farkas_multipliers(&rows));
+                }
+                if m[i] < ranges[i].1 {
+                    m[i] += 1;
+                    break;
+                }
+                m[i] = ranges[i].0;
+                i += 1;
+            }
+        }
     }
 
-    let mut m: Vec<i64> = ranges.iter().map(|(lo, _)| *lo).collect();
-    loop {
-        if is_witness(&rows, &m) {
-            return Ok(Some(m));
-        }
-        // Odometer increment.
-        let mut i = 0;
-        loop {
-            if i == m.len() {
-                return Ok(None);
-            }
-            if m[i] < ranges[i].1 {
-                m[i] += 1;
-                break;
-            }
-            m[i] = ranges[i].0;
-            i += 1;
-        }
-    }
+    Ok(find_farkas_multipliers(&rows))
 }
 
 /// True when `sum m_i rows_i` has no variables and a negative constant.
@@ -352,7 +349,7 @@ mod scale_tests {
         // 2a <= 2c follows from a <= c with multiplier 2.
         let premises = vec![Prop::new(v("a"), Rel::Le, v("c"))];
         let goal = Prop::new(Expr::scale(2, v("a")), Rel::Le, Expr::scale(2, v("c")));
-        assert!(solver_entails(&premises, &goal));
+        assert!(entails(&premises, &goal));
         let certs = prove_goal(&premises, &goal).expect("should be proven");
         assert_eq!(certs.len(), 1);
     }
@@ -362,21 +359,29 @@ mod scale_tests {
         // 4x <= 20 follows from x <= 5 with multiplier 4, the largest in the bound.
         let premises = vec![Prop::new(v("x"), Rel::Le, Expr::int(5))];
         let goal = Prop::new(Expr::scale(4, v("x")), Rel::Le, Expr::int(20));
-        assert!(solver_entails(&premises, &goal));
+        assert!(entails(&premises, &goal));
         assert!(prove_goal(&premises, &goal).is_ok());
     }
 
     #[test]
-    fn scaled_goal_past_the_multiplier_bound_reports_the_limit() {
-        // 5x <= 25 needs multiplier 5, past MAX_MULTIPLIER. The solver agrees, so
-        // the failure is the search limit, not a wrong answer.
+    fn scaled_goal_past_the_enumeration_bound_is_proven_by_lp() {
+        // 5x <= 25 needs multiplier 5, past MAX_MULTIPLIER, so enumeration misses
+        // it. The LP fallback finds it, and the checker re-verifies the result.
         let premises = vec![Prop::new(v("x"), Rel::Le, Expr::int(5))];
         let goal = Prop::new(Expr::scale(5, v("x")), Rel::Le, Expr::int(25));
-        assert!(solver_entails(&premises, &goal));
-        assert!(matches!(
-            prove_goal(&premises, &goal),
-            Err(ProveError::NoCertificate { .. })
-        ));
+        assert!(entails(&premises, &goal));
+        let certs = prove_goal(&premises, &goal).expect("LP fallback should prove it");
+        assert_eq!(certs[0].multipliers, vec![5, 1]);
+        assert!(check_certificate(&certs[0]).is_ok());
+    }
+
+    #[test]
+    fn unentailed_scaled_goal_still_has_no_certificate() {
+        // 5x <= 24 does not follow from x <= 5 (x = 5 is a counterexample).
+        let premises = vec![Prop::new(v("x"), Rel::Le, Expr::int(5))];
+        let goal = Prop::new(Expr::scale(5, v("x")), Rel::Le, Expr::int(24));
+        assert!(!entails(&premises, &goal));
+        assert!(find_certificate(&premises, &goal).unwrap().is_none());
     }
 
     #[test]
@@ -398,6 +403,6 @@ mod scale_tests {
         // 0 * a <= 1 is always true; the affine form must have no variable terms.
         let premises: Vec<Prop> = vec![];
         let goal = Prop::new(Expr::scale(0, v("a")), Rel::Le, Expr::int(1));
-        assert!(solver_entails(&premises, &goal));
+        assert!(entails(&premises, &goal));
     }
 }

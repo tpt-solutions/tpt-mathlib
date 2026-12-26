@@ -13,7 +13,7 @@
 //! implied. Integer tightening is already built into the rows.
 //!
 //! [`check_certificate`] verifies this identity by direct arithmetic on the
-//! core IR. It does not call the telos solver, so it is a second, independent
+//! core IR. It does not call the decision procedure, so it is a second, independent
 //! check of anything the solver accepted.
 
 use crate::rows::{negated_goal_row, premise_row, weighted_sum, Row};

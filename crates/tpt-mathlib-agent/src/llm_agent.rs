@@ -5,7 +5,7 @@
 //! The model never writes the verdict. It proposes multipliers. Those are
 //! turned into certificates and passed to
 //! [`tpt_mathlib_smt::verify_with_certificates`], which runs the independent
-//! checker and the tpt-telos solver. If the gate rejects the reply, the agent
+//! checker and the in-crate entailment decision. If the gate rejects the reply, the agent
 //! tells the model why and tries again, up to `max_attempts`.
 
 use crate::error::AgentError;
