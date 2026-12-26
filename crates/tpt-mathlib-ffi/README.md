@@ -87,10 +87,10 @@ cargo test -p tpt-mathlib-ffi
 
 ## Limits
 
-The IR is linear arithmetic over the rationals with integer constants, and the
-target interface in `tpt-math` uses `f64`. Generating wrappers against the `f64`
-APIs is blocked on that mismatch (rounding). The exact target `tpt-math-exact`
-is supported. See [docs/ffi-target-tpt-math.md](../../docs/ffi-target-tpt-math.md).
+The IR is linear arithmetic over the rationals with integer constants. The
+exact target `tpt-math-exact` is fully checked. The `f64` target is covered by
+an input-checking policy, and its result error is measured by tests, not proven.
+See [docs/ffi-target-tpt-math.md](../../docs/ffi-target-tpt-math.md).
 
 ## Changes
 

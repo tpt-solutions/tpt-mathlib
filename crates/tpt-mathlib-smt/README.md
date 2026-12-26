@@ -35,8 +35,11 @@ be passed to `tpt-mathlib-ffi`.
 | `verify_theorem(&Theorem)` | Proves every `ensures` of a theorem, returning a `VerifiedTheorem` |
 | `verify_with_certificates(&Theorem, &[Certificate])` | Verifies a theorem against externally supplied witnesses |
 | `check_certificate(&Certificate)` | Independent check that does not use the solver |
-| `find_certificate`, `solver_entails` | Lower-level search and entailment, exported from `prove` |
-| `Certificate`, `CERT_FORMAT_VERSION` | Witness type and its JSON format version (`2`; version 1 assumed integer tightening and is rejected) |
+| `entails` | Decides whether premises entail a goal, over exact rationals (module `decide`) |
+| `find_certificate` | Lower-level certificate search, exported from `prove` |
+| `VerifiedTheorem` | Proof that every goal of a theorem is certified; the only input the code generator accepts |
+| `entails` (module `decide`) | The entailment decision over exact rationals |
+| `Certificate`, `CERT_FORMAT_VERSION`, `check_certificate` | Witness type, its JSON format version (`2`; version 1 assumed integer tightening and is rejected), and the independent checker |
 | `ProveError`, `CheckError` | Failure reasons |
 | `limits` | Size guards (below) |
 

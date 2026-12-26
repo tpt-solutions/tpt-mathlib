@@ -17,6 +17,9 @@ All notable changes to `tpt-mathlib-agent` are recorded here. The format follows
   its certificates. It retries up to 3 times by default (`with_max_attempts`),
   feeding each rejection back into the next prompt.
 - `parse_reply`, which tolerates prose around the JSON reply.
+- `LlmAgent::with_call_budget`: caps the total number of provider calls across
+  a batch. Exceeding it returns `AgentError::BudgetExceeded`.
+- Connect (10 s) and request (120 s) timeouts on the Claude HTTP client.
 - `AgentError` and `ProviderError`.
 - The Claude adapter, `provider::claude::ClaudeProvider`, behind the
   `claude-http` feature, which is off by default. It reads `ANTHROPIC_API_KEY`.

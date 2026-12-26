@@ -29,7 +29,13 @@ The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
 | `tpt-mathlib-ffi` | Rust code generation from verified theorems |
 | `tpt-mathlib-agent` | LaTeX/docstring parsers, LLM provider trait, solver-gated LLM agent |
 | `tpt-mathlib-ml` | Maps `tpt-ml-proven` linear contracts onto the IR and proves them (see [ML mapping report](docs/ml-mapping-report.md)) |
+| `tpt-mathlib-build` | `build.rs` helper: proves an export's theorems and generates checked stubs at `cargo build` time |
+| `tpt-mathlib-graph` | Integer shortest paths (Dijkstra, checked arithmetic) for contract-checked graph code |
+| `tpt-mathlib-wasm` | WebAssembly build of the pipeline for the browser playground (not published) |
 | `lean/` | Lean 4 spine theorem and the `tpt-export` JSON exporter |
+| `editors/vscode/` | VS Code extension: inline diagnostics for unproven theorems |
+| `templates/verified-crate/` | cargo-generate template for a crate whose contracts are proven at build time |
+| `action.yml` | Composite GitHub Action that checks an export and writes SARIF |
 
 ## Requirements
 
@@ -63,7 +69,7 @@ The spine example proves `a + b ≤ c + d` from `a ≤ c` and `b ≤ d`.
 1. **Input.** `tests/integration/fixtures/spine.json` is a hand-written JSON
    export. `lean/Spine.lean` proves the same statement in Lean with `omega`,
    and `tpt-export` produces `spine_lean_export.json` from it.
-2. **Prove.** The telos solver decides entailment. A Farkas witness
+2. **Prove.** The built-in solver (`tpt-mathlib-smt`) decides entailment. A Farkas witness
    `(c−a) + (d−b) + (a+b−c−d−1) = −1 < 0` (multipliers 1, 1, 1) is found, then
    re-checked by an independent checker that does not call the solver.
 3. **Generate.** `tpt-mathlib codegen … --fail-closed` emits a Rust function
@@ -92,6 +98,7 @@ See [lean/README.md](lean/README.md).
 * [Licensing notes](docs/licensing.md)
 * [tpt-math target interface](docs/ffi-target-tpt-math.md)
 * [Phase status](docs/phase-status.md)
+* [Publishing to crates.io](PUBLISH.md): release order and dry-run status
 
 ## Licence
 

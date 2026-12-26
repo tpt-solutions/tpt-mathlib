@@ -25,6 +25,25 @@ All notable changes to this project are recorded here. The format follows
 - `lean/`: spine theorem and `tpt-export`, pinned to Lean v4.36.0.
 - Benchmark example (`cargo run --release -p tpt-mathlib-tools --example bench`).
 - CI workflow: fmt, clippy, tests, cargo-deny.
+- `tpt-mathlib-graph`: integer shortest paths (Dijkstra over `i64` weights with
+  checked arithmetic) for contract-checked graph code.
+- `tpt-mathlib-build`: a `build.rs` helper that proves an export's theorems and
+  generates their checked Rust stubs at `cargo build` time.
+- `tpt-mathlib-wasm` and `playground/`: the pipeline compiled to WebAssembly,
+  with a browser page. Nothing is sent to a server.
+- `templates/verified-crate/`: a cargo-generate template for a crate whose
+  contracts are proven at build time.
+- `action.yml`: a composite GitHub Action that checks an export and writes SARIF.
+- `tpt-mathlib-ffi`: `emit_exact_checked_wrapper` for the `tpt-math-exact`
+  target, and `emit_f64_checked_wrapper` for `f64` targets (inputs checked
+  exactly, non-finite inputs rejected, result error measured by tests).
+- `tpt-mathlib-tools`: proof caching, counterexamples, and plain-language proof
+  explanations (`explain`).
+- `tpt-mathlib-agent`: a total provider-call budget for LLM batches
+  (`LlmAgent::with_call_budget`, `AgentError::BudgetExceeded`), and connect and
+  request timeouts on the Claude client.
+- Integer constant scaling (`factor * term`) in the IR, solver, code generator
+  and both parsers (LaTeX and docstring), and in the Lean export (`scale` node).
 
 ### Added (editor and install)
 - `editors/vscode/`: VS Code extension that shows unproven theorems as inline
@@ -32,6 +51,9 @@ All notable changes to this project are recorded here. The format follows
 - README: CLI install path (a sibling tpt-telos checkout was needed until the solver moved in-crate).
 
 ### Changed
+- `tpt-mathlib-smt`: semantics are over the rationals (QF_LRA). Strict
+  inequalities are no longer tightened over the integers, so `0 < x` does not
+  entail `1 <= x`. Certificate format is now 2; format 1 is rejected.
 - `tpt-mathlib-smt`: the tpt-telos path dependency is removed. Entailment is
   decided in-crate (`decide.rs`) by exact rational simplex (`lp.rs`). The
   workspace no longer needs a `tpt-telos` checkout, and CI and the composite

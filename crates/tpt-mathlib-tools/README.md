@@ -9,7 +9,8 @@ tool.
 ```text
 tpt-mathlib search    <export.json> <query words...> [--limit N]
 tpt-mathlib formalize <file.tex|file.py> [--kind latex|docstring] [-o export.json]
-tpt-mathlib check     <export.json> [--threads N] [--sequential] [--format text|json]
+tpt-mathlib explain   <export.json> <theorem>
+tpt-mathlib check     <export.json> [--threads N] [--sequential] [--cache DIR] [--format text|json|sarif]
 tpt-mathlib graph     <export.json> (--dot | --json | --order | --cycles | --deps NAME | --dependents NAME)
 tpt-mathlib codegen   <export.json> <theorem> [--fail-closed] [--wrapper PATH[:RET] | --wrapper PATH --returns TYPE]
 ```
@@ -18,7 +19,8 @@ tpt-mathlib codegen   <export.json> <theorem> [--fail-closed] [--wrapper PATH[:R
 | --- | --- |
 | `search` | Ranks theorems by TF-IDF over their names, statements and tags |
 | `formalize` | Turns a LaTeX theorem block or a Python docstring into an export, using the [static agent](../tpt-mathlib-agent/README.md). No model is involved |
-| `check` | Proves every theorem in parallel (rayon), or one at a time with `--sequential`, and reports certificate counts |
+| `explain` | Prints a plain-language derivation of a proof: the hypotheses, weighted, plus the negated goal, sum to a contradiction |
+| `check` | Proves every theorem in parallel (rayon), or one at a time with `--sequential`, and reports certificate counts. `--cache DIR` reuses stored certificates; `--format sarif` writes SARIF for code scanning. Failed unproven goals include a bounded counterexample when one is found |
 | `graph` | Prints the dependency graph as DOT or JSON, the build order, the cycles, or the dependencies or dependents of one theorem |
 | `codegen` | Emits Rust for a theorem that proves, as a stub or as a checked wrapper around a target function |
 
@@ -61,7 +63,18 @@ let order = DepGraph::build(&export)?.build_order()?;
 | `index` | `TheoremIndex::build`, `search`, `Hit`, `tokenize` |
 | `check` | `check_all`, `check_all_sequential`, `check_theorem`, `CheckReport` |
 | `graph` | `DepGraph::build`, `cycles`, `dependencies_of`, `dependents_of`, `build_order`, `to_dot`, `to_json`, `GraphError` |
+| `cache` | `ProofCache`, `check_cached`: a content-addressed certificate cache for `check --cache` |
+| `explain` | Plain-language derivations of proofs, rendered from the rows the checker uses |
+| `counterexample` | A bounded search for an integer assignment that breaks an unproven goal. A debugging aid, not a decision: "none found" does not mean the goal holds |
 | `synth` | `spine_chain(n)`: synthetic theorem sets for benchmarks and scale tests |
+
+### Proof cache
+
+`check --cache DIR` stores the certificates of proven theorems, keyed by the
+theorem's canonical JSON. A cache hit is never trusted on its own: each stored
+certificate must match the theorem's premises and split goals, and pass the
+independent checker. A corrupt or hand-edited entry costs a re-proof. Failed
+proofs are not cached, so a fixed solver is never masked by an old answer.
 
 ### Search
 

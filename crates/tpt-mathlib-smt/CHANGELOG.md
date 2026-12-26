@@ -24,6 +24,11 @@ All notable changes to `tpt-mathlib-smt` are recorded here. The format follows
   `MAX_MULTIPLIER`, and `MAX_SEARCH_STEPS`, documented in
   `docs/solver-limits.md`.
 - Soundness property tests in `tests/prove.rs`.
+- An exact rational LP (Phase I simplex, `lp.rs`) as a certificate-search
+  fallback. It runs when enumeration over multipliers up to `MAX_MULTIPLIER`
+  finds nothing, so goals such as `5x <= 25` from `x <= 5` are proven. Every
+  witness is still re-checked by `check_certificate`.
+- `limits::MAX_SEARCH_STEPS`: a larger enumeration goes straight to the LP.
 
 ### Notes
 - Not yet published. `publish = false` in `Cargo.toml`. See `docs/phase-status.md`.

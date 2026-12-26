@@ -79,6 +79,10 @@ let result = agent.prove(&theorem);
 `MockProvider` replays its replies in order and records every prompt it was
 sent, which lets tests check the prompts.
 
+`with_call_budget(calls)` caps the total number of provider calls across a
+batch. A call that would exceed the budget returns `AgentError::BudgetExceeded`
+instead of calling the provider.
+
 ### Providers
 
 | Provider | Where | Notes |

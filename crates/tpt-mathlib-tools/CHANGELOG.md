@@ -13,9 +13,17 @@ All notable changes to `tpt-mathlib-tools` are recorded here. The format follows
 - `DepGraph`: cycle detection, reachability (`dependencies_of`,
   `dependents_of`), build order, and DOT and JSON export.
 - `spine_chain(n)`, a synthetic theorem set for benchmarks and scale tests.
-- The `tpt-mathlib` CLI with the `search`, `formalize`, `check`, `graph`, and
-  `codegen` commands. Exit status is 0 on success, 1 on a failed check, and 2 on
-  a usage error.
+- The `tpt-mathlib` CLI with the `search`, `formalize`, `explain`, `check`,
+  `graph`, and `codegen` commands.
+- `explain`: plain-language proof derivations, rendered from the same rows and
+  multipliers the independent checker uses.
+- `check --cache DIR`: a content-addressed proof-certificate cache. Hits are
+  re-checked before use; failed proofs are not cached (`ProofCache`,
+  `check_cached`).
+- `check --format sarif`: SARIF output for code scanning, used by the composite
+  GitHub Action.
+- Bounded counterexample search (`counterexample`) for unproven goals.
+- Exit status is 0 on success, 1 on a failed check, and 2 on a usage error.
 - `formalize` reads LaTeX and Python docstrings through the static agent.
 - JSON output for `check` (`--format json`) and `graph` (`--json`).
 - The benchmark example (`cargo run --release -p tpt-mathlib-tools --example bench`).
