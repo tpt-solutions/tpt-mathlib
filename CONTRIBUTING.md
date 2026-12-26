@@ -1,5 +1,9 @@
 # Contributing to tpt-mathlib
 
+Contributions are accepted through issues only. Please open an issue to report
+a bug, propose a change, or suggest a theorem or fixture. Pull requests are not
+accepted.
+
 ## Before you start
 
 * Read `docs/trust-boundary.md`. Code that bypasses `verify_theorem` or
@@ -9,7 +13,7 @@
 
 ## Checks
 
-Run these before opening a pull request. CI runs the same commands.
+Maintainers run these before merging any change. CI runs the same commands.
 
 ```sh
 cargo fmt --all -- --check
