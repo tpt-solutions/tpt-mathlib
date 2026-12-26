@@ -1,9 +1,35 @@
 # Publishing to crates.io
 
 Release order and checklist for the tpt-mathlib crates. Eight crates have
-`publish = true`. `tpt-mathlib-wasm` stays `publish = false`. Nothing has been
-published yet: the publish itself is an outward-facing step and needs the
-owner's approval (see `todo.md`, Phase 7).
+`publish = true`, and all eight are published at `0.1.0` on crates.io (26 Dec
+2026 UTC). `tpt-mathlib-wasm` stays `publish = false`. No git tag exists yet:
+tagging `v0.1.0` is still open and needs the owner's approval (see `todo.md`,
+Phase 7).
+
+## Release record
+
+| Order | Crate | Published |
+| --- | --- | --- |
+| 1 | `tpt-mathlib-core` | 0.1.0 |
+| 2 | `tpt-mathlib-smt` | 0.1.0 |
+| 3 | `tpt-mathlib-agent` | 0.1.0 |
+| 4 | `tpt-mathlib-ffi` | 0.1.0 |
+| 5 | `tpt-mathlib-graph` | 0.1.0 |
+| 6 | `tpt-mathlib-ml` | 0.1.0 |
+| 7 | `tpt-mathlib-build` | 0.1.0 |
+| 8 | `tpt-mathlib-tools` | 0.1.0 |
+
+Two things went wrong on the way, and both are worth knowing for the next
+release:
+
+* **Unsupported category slugs.** The first upload was rejected with
+  `science::math is not supported`. The slugs are now `mathematics` and
+  `artificial-intelligence`. Check `https://crates.io/api/v1/category_slugs`
+  before publishing.
+* **Rate limit on new crates.** crates.io allows only a few new crate names per
+  window. After four new crates, the next four publishes (graph, ml, build and
+  tools) were each held once, for about 5 to 10 minutes. Each one was retried
+  after the stated time, and the order above was kept.
 
 ## Release order
 
