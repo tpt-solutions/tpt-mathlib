@@ -17,11 +17,18 @@ conclusion becomes `ensures`. Variables must have type `Int`.
 ## Fail-closed
 
 Anything outside linear integer arithmetic is an error and produces no
-output: other types, function application, `∧`, multiplication, and so on.
+output: other types, function application, `∧`, and a product of two non-constant
+terms. A numeral times a term (`2 * a`) exports as a `scale` node.
+
 `≥` and `>` are rewritten to `≤` and `<` with the sides swapped.
+
+`NonLinear.lean` is outside the fragment on purpose. `lake exe tpt-export NonLinear product_le`
+must fail, and it does.
 
 ## Files
 
 * `Spine.lean`: the spine theorem.
+* `Scaled.lean`: `2 * a ≤ 2 * c` from `a ≤ c`, exporting a `scale` node.
+* `NonLinear.lean`: a product of two variables, which must not export.
 * `ExportMain.lean`: the exporter.
 * `lakefile.lean`: build configuration.

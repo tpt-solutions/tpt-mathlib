@@ -8,7 +8,7 @@ package «tpt-mathlib-lean» where
 
 @[default_target]
 lean_lib Spine where
-  roots := #[`Spine]
+  roots := #[`Spine, `Scaled, `NonLinear]
 
 lean_exe «tpt-export» where
   root := `ExportMain

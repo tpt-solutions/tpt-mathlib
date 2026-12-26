@@ -1,0 +1,18 @@
+{"theorems":
+ [{"tags": [],
+   "statement": "2 * a ≤ 2 * c",
+   "name": "scaled_le",
+   "depends_on": [],
+   "contract":
+   {"requires":
+    [{"rhs": {"name": "c", "kind": "var"},
+      "rel": "le",
+      "lhs": {"name": "a", "kind": "var"}}],
+    "ensures":
+    [{"rhs":
+      {"kind": "scale", "factor": 2, "arg": {"name": "c", "kind": "var"}},
+      "rel": "le",
+      "lhs":
+      {"kind": "scale", "factor": 2, "arg": {"name": "a", "kind": "var"}}}]}}],
+ "schema_version": 1,
+ "definitions": []}

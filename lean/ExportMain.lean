@@ -4,8 +4,10 @@ import Lean
 `tpt-export MODULE DECL` prints the JSON export (schema version 1) of a theorem
 declared in `MODULE`, in the linear-integer-arithmetic fragment.
 
-Anything outside that fragment (other types, function application, `∧`, …)
-makes the export fail with an error. It never emits a partial contract.
+A numeral may multiply a term (`2 * a`), which exports as a `scale` node. Anything
+else outside that fragment (a product of two non-constant terms, other types,
+function application, `∧`, …) makes the export fail with an error. It never
+emits a partial contract.
 -/
 open Lean Meta
 
@@ -18,6 +20,14 @@ def relOf (fn : Name) (args : Array Expr) : Option (String × Expr × Expr) :=
   | ``GE.ge, 4 => some ("le", args[3]!, args[2]!)
   | ``GT.gt, 4 => some ("lt", args[3]!, args[2]!)
   | ``Eq, 3 => some ("eq", args[1]!, args[2]!)
+  | _, _ => none
+
+/-- A closed integer numeral, possibly negated, e.g. `3` or `-3`. -/
+partial def numeral? (e : Expr) : Option Int :=
+  let (fn, args) := e.getAppFnArgs
+  match fn, args.size with
+  | ``OfNat.ofNat, 3 => args[1]!.rawNatLit?.map (fun n => (n : Int))
+  | ``Neg.neg, 3 => (numeral? args[2]!).map (fun n => -n)
   | _, _ => none
 
 /-- Convert an `Int` expression to the tpt-mathlib expression JSON. -/
@@ -34,6 +44,12 @@ partial def exprJson (e : Expr) : MetaM Json := do
     return Json.mkObj [("kind", "sub"), ("lhs", ← exprJson args[4]!), ("rhs", ← exprJson args[5]!)]
   | ``Neg.neg, 3 => do
     return Json.mkObj [("kind", "neg"), ("arg", ← exprJson args[2]!)]
+  | ``HMul.hMul, 6 => do
+    -- Only a numeral may multiply a term, so the result stays linear.
+    match numeral? args[4]!, numeral? args[5]! with
+    | some k, _ => return Json.mkObj [("kind", "scale"), ("factor", toJson k), ("arg", ← exprJson args[5]!)]
+    | none, some k => return Json.mkObj [("kind", "scale"), ("factor", toJson k), ("arg", ← exprJson args[4]!)]
+    | none, none => throwError "product of two non-constant terms (outside linear integer arithmetic): {e}"
   | ``OfNat.ofNat, 3 =>
     match args[1]!.rawNatLit? with
     | some n => return Json.mkObj [("kind", "int"), ("value", toJson (n : Int))]
@@ -63,6 +79,7 @@ partial def renderExpr (e : Expr) : MetaM String := do
   | ``HAdd.hAdd, 6 => return s!"{← operand args[4]!} + {← operand args[5]!}"
   | ``HSub.hSub, 6 => return s!"{← operand args[4]!} - {← operand args[5]!}"
   | ``Neg.neg, 3 => return s!"-{← operand args[2]!}"
+  | ``HMul.hMul, 6 => return s!"{← operand args[4]!} * {← operand args[5]!}"
   | ``OfNat.ofNat, 3 =>
     match args[1]!.rawNatLit? with
     | some n => return toString n
