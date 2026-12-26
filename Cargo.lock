@@ -1304,6 +1304,7 @@ dependencies = [
  "petgraph",
  "rayon",
  "serde_json",
+ "tpt-mathlib-agent",
  "tpt-mathlib-core",
  "tpt-mathlib-ffi",
  "tpt-mathlib-smt",
