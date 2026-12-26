@@ -85,8 +85,8 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 - [x] Generate safe Rust wrappers with matching `requires`/`ensures` annotations
 - [x] Generate contract-check wrappers that fail closed in release builds (configurable)
 - [x] Add a generated-code test suite against the exact `tpt-math-exact` target (`emit_exact_checked_wrapper`; tests in `crates/tpt-mathlib-ffi/tests/compile_run.rs`, CI checks out `tpt-math`)
-- [ ] Add a generated-code test suite against tpt-math's `f64` APIs — **blocked**: tpt-math is `f64`, which rounds; the IR is now over the rationals, but a rounding policy is still needed (see `docs/ffi-target-tpt-math.md`)
-- [ ] Add a `tpt-rust6` target when that repo's API is confirmed — assessed in `docs/ffi-target-tpt-rust6.md`: the repo is present but is `f64` throughout, so the same integer/float decision as tpt-math is needed first
+- [ ] Add a generated-code test suite against tpt-math's `f64` APIs. The `f64` policy is in place (`emit_f64_checked_wrapper`: inputs checked exactly, non-finite inputs rejected, result not checked). The result term is skipped, so the result error is measured with `tests/f64_error.rs`, not proven (see `docs/ffi-target-tpt-math.md`)
+- [ ] Add a `tpt-rust6` target when that repo's API is confirmed — assessed in `docs/ffi-target-tpt-rust6.md`: `f64` throughout, with no exact counterpart. No target is planned
 - [x] Document the trust boundary (what is verified vs. what is assumed)
 
 ## Phase 5: Auto-Formalisation Agent (`tpt-mathlib-agent`)
@@ -146,6 +146,7 @@ features, innovation, and adoption.
 - [x] Cap LLM spend: `LlmAgent::with_call_budget` caps total provider calls across a batch (`AgentError::BudgetExceeded`)
 
 ### 9B. Decisions
+- [x] `f64` error: the IR gets no result term. The result error is measured by tests (`tests/f64_error.rs`), not proven
 - [x] Decide the Lean/Mathlib pin, or reword "Mathlib" in the README if no Mathlib integration is planned — decided: reworded the README; no pin
 
 ### 9C. Usability and automation
@@ -177,19 +178,19 @@ features, innovation, and adoption.
 - [x] "How to write a contract" guide, from a plain-language statement to IR JSON (`docs/writing-contracts.md`). Every example statement in it is proven by the checker
 - [x] Publish the crates, or document an install path (`cargo install --git`) — documented the sibling-checkout install (`cargo install --path crates/tpt-mathlib-tools`, tested). `cargo install --git` does not work yet because of the `../tpt-telos` path dependency. Publishing itself still needs your approval
 
-### 9H. Graph and error measurement
-- [x] `tpt-mathlib-graph`: integer shortest paths (Dijkstra over `i64`, checked arithmetic, refuses negative weights), with a solver-proven contract and an agreement test against Bellman-Ford
-- [x] `f64` wrapper (`emit_f64_checked_wrapper`): inputs checked exactly, NaN and infinities rejected, result not checked
-- [x] Fix: `DebugAssert` wrappers now emit `ContractViolation`, so they compile
-- [x] Error harness for `f64` results (`tests/f64_error.rs`), validated on correctly rounded `+` and `×` (≤ 0.5 ulp) and an `f32` target (> 10⁶ ulps). A tested bound, not a proof
-- [x] Lean: `lake build` passes, and the spine and scaled exports pass `check`; the non-linear export is still refused
-
 ### 9G. Follow-ups from this work
 - [ ] Open the WASM playground in a real browser; it is only tested under Node
 - [ ] Run the composite action and the Windows CI job on GitHub once the repository exists
 - [x] CI step that builds the `verified-crate` template against this checkout. Run locally; first run on GitHub still to confirm
 - [ ] Review `explain` wording with a reader who has not seen Farkas certificates
 - [x] The README's "Mathlib" claim is removed; there is no Mathlib integration
+
+### 9H. Graph and error measurement
+- [x] `tpt-mathlib-graph`: integer shortest paths (Dijkstra over `i64`, checked arithmetic, refuses negative weights), with a solver-proven contract and an agreement test against Bellman-Ford
+- [x] `f64` wrapper (`emit_f64_checked_wrapper`): inputs checked exactly, NaN and infinities rejected, result not checked
+- [x] Fix: `DebugAssert` wrappers now emit `ContractViolation`, so they compile
+- [x] Error harness for `f64` results (`tests/f64_error.rs`), validated on correctly rounded `+` and `×` (≤ 0.5 ulp) and an `f32` target (> 10⁶ ulps). A tested bound, not a proof
+- [x] Lean: `lake build` passes, and the spine and scaled exports pass `check`; the non-linear export is still refused
 
 ## Open Questions
 
