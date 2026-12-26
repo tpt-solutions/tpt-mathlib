@@ -22,11 +22,11 @@ repository = "https://github.com/tpt-solutions/tpt-mathlib"
 
 [workspace.dependencies]
 # Internal crates
-tpt-mathlib-core = { path = "crates/tpt-mathlib-core" }
-tpt-mathlib-smt = { path = "crates/tpt-mathlib-smt" }
-tpt-mathlib-ffi = { path = "crates/tpt-mathlib-ffi" }
-tpt-mathlib-agent = { path = "crates/tpt-mathlib-agent" }
-tpt-mathlib-tools = { path = "crates/tpt-mathlib-tools" }
+tpt-mathlib-core = { path = "crates/tpt-mathlib-core", version = "0.1.0" }
+tpt-mathlib-smt = { path = "crates/tpt-mathlib-smt", version = "0.1.0" }
+tpt-mathlib-ffi = { path = "crates/tpt-mathlib-ffi", version = "0.1.0" }
+tpt-mathlib-agent = { path = "crates/tpt-mathlib-agent", version = "0.1.0" }
+tpt-mathlib-tools = { path = "crates/tpt-mathlib-tools", version = "0.1.0" }
 
 # Third-party (all MIT OR Apache-2.0 or MIT-only; see deny.toml)
 serde = { version = "1", features = ["derive"] }
