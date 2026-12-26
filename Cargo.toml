@@ -7,6 +7,7 @@ members = [
     "crates/tpt-mathlib-ffi",
     "crates/tpt-mathlib-agent",
     "crates/tpt-mathlib-ml",
+    "crates/tpt-mathlib-build",
 ]
 
 [workspace.package]

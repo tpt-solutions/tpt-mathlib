@@ -1,0 +1,15 @@
+[package]
+name = "tpt-mathlib-build"
+description = "build.rs helper: prove the theorems in a tpt-mathlib export and generate their checked Rust stubs at cargo build time"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+tpt-mathlib-core = { workspace = true }
+tpt-mathlib-smt = { workspace = true }
+tpt-mathlib-ffi = { workspace = true }
