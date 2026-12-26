@@ -1364,18 +1364,18 @@ dependencies = [
 
 [[package]]
 name = "tpt-telos-ir"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "tpt-telos-parser",
 ]
 
 [[package]]
 name = "tpt-telos-parser"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "tpt-telos-verifier"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "tpt-telos-ir",
 ]
