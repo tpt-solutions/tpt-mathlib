@@ -25,6 +25,12 @@ jobs:
         with:
           repository: tpt-solutions/tpt-ml-proven
           path: tpt-ml-proven
+      # tpt-mathlib-ffi's dev-dependency is a path dependency on the sibling
+      # tpt-math checkout (../../../tpt-math/crates/tpt-math-exact). Same reason as above.
+      - uses: actions/checkout@v4
+        with:
+          repository: tpt-solutions/tpt-math
+          path: tpt-math
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.100.1
@@ -37,7 +43,7 @@ jobs:
           cargo fmt --check
           -p tpt-mathlib-core -p tpt-mathlib-smt -p tpt-mathlib-tools
           -p tpt-mathlib-ffi -p tpt-mathlib-agent -p tpt-mathlib-ml
-          -p tpt-mathlib-build -p tpt-mathlib-wasm
+          -p tpt-mathlib-build -p tpt-mathlib-wasm -p tpt-mathlib-graph
       - name: Clippy
         working-directory: tpt-mathlib
         run: cargo clippy --workspace --all-targets -- -D warnings
