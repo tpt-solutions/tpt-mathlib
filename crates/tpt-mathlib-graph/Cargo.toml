@@ -1,0 +1,16 @@
+[package]
+name = "tpt-mathlib-graph"
+description = "Integer shortest paths (Dijkstra over i64 weights, checked arithmetic) for contract-checked graph code"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+tpt-mathlib-core = { workspace = true }
+tpt-mathlib-smt = { workspace = true }

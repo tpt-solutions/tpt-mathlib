@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "shortest_path_bounds",
+      "statement": "for the graph 0→1 (4), 0→2 (1), 2→1 (2): dist(1) ≤ 3 and dist(2) ≤ 1",
+      "tags": ["graph", "shortest-path"],
+      "contract": {
+        "requires": [
+          {
+            "lhs": { "kind": "var", "name": "d0" },
+            "rel": "eq",
+            "rhs": { "kind": "int", "value": 0 }
+          },
+          {
+            "lhs": { "kind": "var", "name": "d1" },
+            "rel": "le",
+            "rhs": {
+              "kind": "add",
+              "lhs": { "kind": "var", "name": "d0" },
+              "rhs": { "kind": "int", "value": 4 }
+            }
+          },
+          {
+            "lhs": { "kind": "var", "name": "d2" },
+            "rel": "le",
+            "rhs": {
+              "kind": "add",
+              "lhs": { "kind": "var", "name": "d0" },
+              "rhs": { "kind": "int", "value": 1 }
+            }
+          },
+          {
+            "lhs": { "kind": "var", "name": "d1" },
+            "rel": "le",
+            "rhs": {
+              "kind": "add",
+              "lhs": { "kind": "var", "name": "d2" },
+              "rhs": { "kind": "int", "value": 2 }
+            }
+          }
+        ],
+        "ensures": [
+          {
+            "lhs": { "kind": "var", "name": "d1" },
+            "rel": "le",
+            "rhs": { "kind": "int", "value": 3 }
+          },
+          {
+            "lhs": { "kind": "var", "name": "d2" },
+            "rel": "le",
+            "rhs": { "kind": "int", "value": 1 }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ members = [
     "crates/tpt-mathlib-agent",
     "crates/tpt-mathlib-ml",
     "crates/tpt-mathlib-build",
+    "crates/tpt-mathlib-graph",
     "crates/tpt-mathlib-wasm",
 ]
 
