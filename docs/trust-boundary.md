@@ -28,8 +28,12 @@ Only these are verified:
   and fails on anything else, but it trusts the Lean kernel's elaborated type.
 * **The rational semantics match the target.** Variables range over ℚ and
   strict inequalities are not tightened. Integer inputs are exact in ℚ, so
-  checks on `i64` values are exact. Code over `f64` is not covered, because
-  `f64` rounds and ℚ does not (see `ffi-target-tpt-math.md`).
+  checks on `i64` values are exact. For `f64` targets, the wrapper converts each
+  input to its exact rational value and rejects NaN and infinities. The
+  contract is then checked over the values the target receives. The target's
+  own `f64` rounding is not covered by the contract. Its error can be measured
+  on sampled inputs with the harness in `tests/f64_error.rs`, but that is a
+  test result, not a proof (see `ffi-target-tpt-math.md`).
 * **The wrapped target function is correct.** Wrappers check that its
   *inputs* satisfy `requires` and that `ensures` hold over the inputs. They do
   **not** verify the target's output, so the postcondition is not checked

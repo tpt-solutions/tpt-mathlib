@@ -49,17 +49,42 @@ next to this repo for the same reason it checks out `tpt-ml-proven`.
 
 The crate's own test suite passes (49 unit, 10 property, 8 doc tests).
 
-## What is still open: the `f64` APIs
+## The `f64` policy
 
-Wrapping tpt-math's `f64` functions (`jacobian`, `value_and_gradient`,
-`certified_solve` over `&[f64]`, and so on) is still unsound. The IR is now over
-ℚ (QF_LRA, with strict inequalities no longer tightened), but `f64` arithmetic
-rounds and ℚ does not, so a proof over ℚ does not cover the computed `f64`
-values. Closing that needs a numeric policy for `f64`: either a stated error
-bound on evaluation, or a check that rejects values outside it. This is not
-planned yet.
+`emit_f64_checked_wrapper` takes `f64` arguments and applies this policy:
 
-The `tpt-rust6` target has the same `f64` problem and is assessed separately in
+1. **Inputs are checked exactly.** Each `f64` is converted to its exact rational
+   value with `BigRational::from_float`, which is lossless because every finite
+   `f64` is dyadic. The `requires` and `ensures` clauses are evaluated over those
+   rationals, so the ℚ proof applies to the values the target receives.
+2. **Non-finite inputs fail closed.** NaN and infinities have no rational value,
+   so the wrapper returns `ContractViolation` before calling the target. The
+   clause is `input is not finite: NAME`.
+3. **The result is not checked.** The `ensures` clauses range over inputs only,
+   so the wrapper says nothing about the target's `f64` output. Rounding in the
+   target's own arithmetic is outside the contract.
+4. **The wrapper requires `ContractChecks::FailClosed`.** Otherwise it returns
+   `EmitError::RequiresFailClosed`.
+
+## Measuring the result error (tested, not proven)
+
+The IR has no name for the result, so a proven bound on the target's rounding
+cannot be stated yet. Instead, `crates/tpt-mathlib-ffi/tests/f64_error.rs`
+measures the error on sampled inputs. It compares the target's `f64` result
+with the exact rational result, computed with `BigRational`, and reports the
+error in ulps at the result.
+
+The harness is checked against two targets with known behaviour:
+
+* correctly rounded `f64` addition and multiplication stay within half an ulp;
+* a sum computed in `f32` shows an error far above that (over 10⁶ ulps).
+
+To measure a target, pass its `f64` function and the exact expression it should
+compute to the harness. The result is a **tested** bound over the sampled inputs.
+It is not a proof, and it says nothing about inputs the sampler does not reach.
+
+The tpt-math `f64` test suite stays blocked until that is decided. The
+`tpt-rust6` target has the same gap and is assessed separately in
 `docs/ffi-target-tpt-rust6.md`.
 
 ## Status

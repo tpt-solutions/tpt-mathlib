@@ -177,6 +177,13 @@ features, innovation, and adoption.
 - [x] "How to write a contract" guide, from a plain-language statement to IR JSON (`docs/writing-contracts.md`). Every example statement in it is proven by the checker
 - [x] Publish the crates, or document an install path (`cargo install --git`) — documented the sibling-checkout install (`cargo install --path crates/tpt-mathlib-tools`, tested). `cargo install --git` does not work yet because of the `../tpt-telos` path dependency. Publishing itself still needs your approval
 
+### 9H. Graph and error measurement
+- [x] `tpt-mathlib-graph`: integer shortest paths (Dijkstra over `i64`, checked arithmetic, refuses negative weights), with a solver-proven contract and an agreement test against Bellman-Ford
+- [x] `f64` wrapper (`emit_f64_checked_wrapper`): inputs checked exactly, NaN and infinities rejected, result not checked
+- [x] Fix: `DebugAssert` wrappers now emit `ContractViolation`, so they compile
+- [x] Error harness for `f64` results (`tests/f64_error.rs`), validated on correctly rounded `+` and `×` (≤ 0.5 ulp) and an `f32` target (> 10⁶ ulps). A tested bound, not a proof
+- [x] Lean: `lake build` passes, and the spine and scaled exports pass `check`; the non-linear export is still refused
+
 ### 9G. Follow-ups from this work
 - [ ] Open the WASM playground in a real browser; it is only tested under Node
 - [ ] Run the composite action and the Windows CI job on GitHub once the repository exists
