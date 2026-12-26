@@ -10,7 +10,7 @@ repository.workspace = true
 publish = true
 readme = "README.md"
 keywords = ["theorem-search", "tf-idf", "dependency-graph", "proof-checking", "cli"]
-categories = ["command-line-utilities", "science::math"]
+categories = ["command-line-utilities", "mathematics"]
 
 [[bin]]
 name = "tpt-mathlib"

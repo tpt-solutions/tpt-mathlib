@@ -10,7 +10,7 @@ repository.workspace = true
 publish = true
 readme = "README.md"
 keywords = ["autoformalization", "llm", "latex", "docstring", "formal-verification"]
-categories = ["parser-implementations", "science::math"]
+categories = ["parser-implementations", "mathematics"]
 
 [features]
 # Off by default: CI never makes network calls. Enabling it adds an HTTP

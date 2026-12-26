@@ -10,7 +10,7 @@ repository.workspace = true
 publish = true
 readme = "README.md"
 keywords = ["machine-learning", "contracts", "formal-verification", "linear-arithmetic", "proof"]
-categories = ["science::ml", "science::math"]
+categories = ["artificial-intelligence", "mathematics"]
 
 [dependencies]
 tpt-mathlib-core = { workspace = true }
