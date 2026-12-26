@@ -112,7 +112,7 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 
 - [x] Full `cargo-deny` pass with zero Apache-only dependencies
 - [x] Audit the dependency tree for licences (`cargo tree`, `cargo deny`)
-- [ ] Fuzz the JSON parser and the IR deserialiser
+- [ ] Fuzz the JSON parser and the IR deserialiser (see Phase 9D for a stable-Rust route)
 - [x] Review generated code for unsafe patterns
 - [x] Write the threat model (supply chain, export tool trust, LLM output trust)
 - [ ] Publish crates to crates.io in dependency order (core → smt → tools → ffi → agent → ml)
@@ -124,6 +124,52 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 - [ ] Integrate ML mappings into `tpt-ml-proven`
 - [ ] Integrate tooling into `tpt-rust6` for scientific workloads
 - [ ] Write cross-repo docs showing the full pipeline
+
+## Phase 9: Review Follow-ups
+
+Found in the platform review. Bugs and doc fixes first, then usability,
+features, innovation, and adoption.
+
+### 9A. Bugs and hardening
+- [x] Fix `codegen --wrapper` so `::` paths parse; add `--returns TYPE` and unit tests
+- [x] Check out `tpt-ml-proven` in CI (`tpt-mathlib-ml` dev-dependencies need it)
+- [x] Add connect and request timeouts to the Claude HTTP client
+- [x] Correct stale README and `phase-status.md` claims (ML status, tag status)
+- [ ] Confirm the CI workflow passes on GitHub (the new checkout cannot be run locally)
+- [x] Align the MSRV: `rust-version` is now 1.100.1, matching the pinned toolchain CI tests
+- [x] CI format check covers only this repo's crates; `cargo fmt --all` was also formatting the sibling `tpt-telos` checkout
+- [ ] Tell the `tpt-telos` owner: 9 files are not rustfmt-clean at HEAD, and `tpt-telos-ir/src/extract.rs:832` has an unreachable pattern warning
+- [ ] Cap LLM spend: a per-run token or request budget on `LlmAgent`
+
+### 9B. Decisions
+- [ ] Decide the Lean/Mathlib pin, or reword "Mathlib" in the README if no Mathlib integration is planned
+
+### 9C. Usability and automation
+- [x] CLI: `formalize` command for LaTeX and docstring inputs (exposes `StaticAgent`)
+- [x] CLI: `check --format json` for CI annotations (`graph --json` already existed; SARIF still open)
+- [x] CI: add a Windows job (the project develops on Windows and `deny.toml` targets it)
+- [x] CI: install `cargo-deny` from a prebuilt action (`taiki-e/install-action`) instead of compiling it on every run
+- [ ] CLI: SARIF output for `check`, for GitHub code-scanning
+- [ ] Cache proof results by content hash so repeat `check` runs skip unchanged theorems
+
+### 9D. Missing features
+- [ ] IR: constant scalar multiplication (for example `2a ≤ b`), which keeps the arithmetic linear
+- [ ] Counterexample search for goals that are not implied (bounded integer search)
+- [ ] Proptest-driven fuzz target on stable Rust, replacing the deferred cargo-fuzz item
+
+### 9E. Innovative directions
+- [ ] `build.rs` helper crate: check contracts at `cargo build` time
+- [ ] WASM playground (`wasm32-unknown-unknown` is already a `deny.toml` target)
+- [ ] Editor support: a language server or VS Code extension with inline diagnostics
+- [ ] Render Farkas certificates as human-readable derivations
+- [ ] GitHub Action that runs `check` on pull requests
+
+### 9F. Adoption: examples and templates
+- [ ] Standalone quickstart that works without the `tpt-telos` checkout or Lean
+- [ ] `examples/` cookbook: four of five or six done (`examples/`, each a test in `tests/examples.rs`); add more ML-bound and chained examples
+- [ ] `cargo generate` template for a verified crate with `build.rs` and a contract file
+- [ ] "How to write a contract" guide, from a plain-language statement to IR JSON
+- [ ] Publish the crates, or document an install path (`cargo install --git`)
 
 ## Open Questions
 
