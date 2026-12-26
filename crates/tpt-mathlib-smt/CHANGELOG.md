@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-smt` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Changed
 - Semantics are now over the rationals (QF_LRA). Strict inequalities are no
   longer tightened by one over the integers, so `0 < x` does not entail `1 <= x`.
@@ -31,7 +33,7 @@ All notable changes to `tpt-mathlib-smt` are recorded here. The format follows
 - `limits::MAX_SEARCH_STEPS`: a larger enumeration goes straight to the LP.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`. See `docs/phase-status.md`.
+- Published to crates.io as 0.1.0. See `docs/phase-status.md`.
 - The tpt-telos dependency was replaced by the in-crate decision (`decide.rs`,
   `lp.rs`). Exact arithmetic uses `i128` rationals. `num-rational` is not used.
 - `lower.rs` (the tpt-telos lowering) was removed with the dependency.

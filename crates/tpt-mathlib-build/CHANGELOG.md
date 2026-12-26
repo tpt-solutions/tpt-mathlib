@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-build` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `generate`: a build-script entry point that proves every theorem in an
   export and writes a fail-closed Rust stub per theorem to `OUT_DIR`.
@@ -16,4 +18,4 @@ All notable changes to `tpt-mathlib-build` are recorded here. The format follows
   file is written.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`. See [PUBLISH.md](../../PUBLISH.md).
+- Published to crates.io as 0.1.0. See [PUBLISH.md](../../PUBLISH.md).

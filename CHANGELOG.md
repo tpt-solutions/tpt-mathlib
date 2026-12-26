@@ -5,6 +5,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `tpt-mathlib-core`: IR (`Theorem`, `Definition`, `Contract`, `Expr`, `Prop`),
   versioned JSON schema v1, and a validating parser that returns errors rather
@@ -63,5 +65,5 @@ All notable changes to this project are recorded here. The format follows
   nothing. Goals such as `5x <= 25` from `x <= 5` are now proven. Witnesses are
   still re-checked by `check_certificate`.
 
-### Not yet released
-- No tags or crates.io publication. See `docs/phase-status.md`.
+### Release
+- 0.1.0: the eight library crates are published to crates.io (see `PUBLISH.md`). No git tag yet: tagging `v0.1.0` needs approval.

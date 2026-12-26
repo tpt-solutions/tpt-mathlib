@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-tools` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `TheoremIndex`: TF-IDF search over theorem names, statements, and tags, with
   symbol-to-word mapping (`≤` to `le`) and `_`-splitting of names.
@@ -30,4 +32,4 @@ All notable changes to `tpt-mathlib-tools` are recorded here. The format follows
 - End-to-end pipeline tests, cookbook example checks, and CLI tests.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`.
+- Published to crates.io as 0.1.0.

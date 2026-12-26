@@ -55,7 +55,13 @@ cargo run -p tpt-mathlib-tools -- codegen tests/integration/fixtures/spine.json 
 
 ### Install the CLI
 
-The crates are not published (`publish = false`). From a clone:
+The CLI is published on crates.io:
+
+```sh
+cargo install tpt-mathlib-tools --locked
+```
+
+Or from a clone:
 
 ```sh
 git clone https://github.com/tpt-solutions/tpt-mathlib

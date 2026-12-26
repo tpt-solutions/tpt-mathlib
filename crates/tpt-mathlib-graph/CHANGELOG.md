@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-graph` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `WeightedGraph`: a directed graph with `i64` edge weights, and
   `add_edge`, `node_count`, `distances`, `shortest_path` and `is_feasible`.
@@ -14,4 +16,4 @@ All notable changes to `tpt-mathlib-graph` are recorded here. The format follows
   solver and checked against the routine's output in `tests/contract.rs`.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`. See [PUBLISH.md](../../PUBLISH.md).
+- Published to crates.io as 0.1.0. See [PUBLISH.md](../../PUBLISH.md).

@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-ffi` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `emit_stub`: a `pub fn` with the contract checks around an empty body.
 - `emit_checked_wrapper`: a `checked_NAME` function that checks `requires`,
@@ -25,7 +27,7 @@ All notable changes to `tpt-mathlib-ffi` are recorded here. The format follows
   and a compile-and-run test against a local stand-in target.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`.
+- Published to crates.io as 0.1.0.
 - Wrappers against `tpt-math`'s `f64` APIs are not proven end to end: the IR
   has no result term, so the result error is measured, not checked. See
   `docs/ffi-target-tpt-math.md`.

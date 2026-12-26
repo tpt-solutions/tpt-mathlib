@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-agent` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `StaticAgent` (`parse_latex`, `parse_docstring`, `to_export`): deterministic
   parsers for a LaTeX subset and a Python docstring subset. No model is used.
@@ -26,6 +28,6 @@ All notable changes to `tpt-mathlib-agent` are recorded here. The format follows
 - The evaluation set in `eval/cases.json`, checked by `tests/eval.rs`.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`.
+- Published to crates.io as 0.1.0.
 - The `claude-http` feature has an open licensing question. See
   `docs/licensing.md`.

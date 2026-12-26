@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-ml` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - `tptc::parse`, which reads `.tptc` contract files from tpt-ml-proven.
 - `lower_clause`, which maps clause text onto core IR propositions and records
@@ -19,7 +21,7 @@ All notable changes to `tpt-mathlib-ml` are recorded here. The format follows
 - Tests for lowering, the real contracts, the solver gate, and runtime bounds.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`.
+- Published to crates.io as 0.1.0.
 - Only linear arithmetic is in scope. Gradient descent and SGD
   convergence cannot be stated in the IR, so those contracts are reported as
   unmapped.

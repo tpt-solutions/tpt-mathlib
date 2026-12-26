@@ -5,6 +5,8 @@ All notable changes to `tpt-mathlib-core` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 - The IR: `Expr` (`Var`, `Int`, `Add`, `Sub`, `Neg`, `Scale`), `Prop`, `Rel`
   (`Le`, `Lt`, `Eq`), `Contract`, `Theorem`, `Definition`, and the top-level
@@ -19,4 +21,4 @@ All notable changes to `tpt-mathlib-core` are recorded here. The format follows
 - Round-trip tests in `tests/ir_roundtrip.rs`, and proptest-based tests.
 
 ### Notes
-- Not yet published. `publish = false` in `Cargo.toml`. See `docs/phase-status.md`.
+- Published to crates.io as 0.1.0. See `docs/phase-status.md`.
