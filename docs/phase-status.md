@@ -38,9 +38,10 @@ reachability, topological order, DOT and JSON export), CLI, benchmark.
 Done: multiple hypotheses and goals, JSON certificates, independent checker,
 proptest soundness properties, solver limits documented and enforced.
 
-Not done: `num-rational` exact arithmetic. The tpt-telos IR uses `i64`
-coefficients, so this needs a change in tpt-telos, not here. Tracked in
-`ffi-target-tpt-math.md` as the real-valued IR step.
+Done: exact arithmetic is in-crate. Entailment and certificate search use
+rational simplex over `i128` (`lp.rs`), with no `num-rational` dependency and
+no tpt-telos `i64` limit. The real-valued question for tpt-math is still
+open; see `ffi-target-tpt-math.md`.
 
 ## Phase 4: FFI bridges
 

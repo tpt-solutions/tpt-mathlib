@@ -4,8 +4,8 @@ Six small, runnable examples. Each shows one thing the checker does. Every
 example is also a test in `crates/tpt-mathlib-tools/tests/examples.rs`, so
 these stay correct as the code changes.
 
-None of them needs the Lean toolchain. You do need the `tpt-telos` checkout
-next to this repository, because the solver is a path dependency.
+None of them needs the Lean toolchain or a sibling checkout: the solver is
+built into `tpt-mathlib-smt`.
 
 ## Run them
 

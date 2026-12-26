@@ -72,7 +72,7 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 ## Phase 3: Solver Expansion (`tpt-mathlib-smt`)
 
 - [x] Support multiple hypotheses and goal combinations
-- [ ] Handle `num-rational` exact arithmetic (dual MIT/Apache) — **blocked**: the tpt-telos IR uses `i64` coefficients, so this change belongs in tpt-telos
+- [x] Handle `num-rational` exact arithmetic (dual MIT/Apache) — done without the crate: the solver is now in-crate and uses exact `i128` rationals (`lp.rs`, `decide.rs`)
 - [x] Add proof-certificate serialisation (JSON)
 - [x] Add an independent certificate checker
 - [x] Add property-based tests (`proptest` or equivalent, dual-licence check first)
@@ -84,7 +84,7 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 - [x] Generate safe Rust wrappers with matching `requires`/`ensures` annotations
 - [x] Generate contract-check wrappers that fail closed in release builds (configurable)
 - [ ] Add a generated-code test suite against `tpt-math` APIs — **blocked**: tpt-math is `f64` and the IR is integer arithmetic (see `docs/ffi-target-tpt-math.md`)
-- [ ] Add a `tpt-rust6` target when that repo's API is confirmed — **blocked**: the repository is not present locally
+- [ ] Add a `tpt-rust6` target when that repo's API is confirmed — assessed in `docs/ffi-target-tpt-rust6.md`: the repo is present but is `f64` throughout, so the same integer/float decision as tpt-math is needed first
 - [x] Document the trust boundary (what is verified vs. what is assumed)
 
 ## Phase 5: Auto-Formalisation Agent (`tpt-mathlib-agent`)
@@ -122,7 +122,7 @@ Rules: dual MIT/Apache deps allowed (elected under MIT); Apache-only deps banned
 
 - [ ] Integrate verified wrappers into `tpt-math` — **blocked** (see Phase 4); also changes another repository, so it needs your approval
 - [ ] Integrate ML mappings into `tpt-ml-proven` — **needs your approval**: it changes another repository. The mappings are in `tpt-mathlib-ml`
-- [ ] Integrate tooling into `tpt-rust6` for scientific workloads — **blocked**: the repository is not present locally
+- [ ] Integrate tooling into `tpt-rust6` for scientific workloads — **needs your approval** (changes another repo) and the integer/float decision in `docs/ffi-target-tpt-rust6.md`
 - [x] Write cross-repo docs showing the full pipeline (`docs/pipeline.md`, with each step's status)
 
 ## Phase 9: Review Follow-ups
@@ -138,7 +138,7 @@ features, innovation, and adoption.
 - [ ] Confirm the CI workflow passes on GitHub (the new checkout cannot be run locally)
 - [x] Align the MSRV: `rust-version` is now 1.100.1, matching the pinned toolchain CI tests
 - [x] CI format check covers only this repo's crates; `cargo fmt --all` was also formatting the sibling `tpt-telos` checkout
-- [ ] Tell the `tpt-telos` owner: 9 files are not rustfmt-clean at HEAD, and `tpt-telos-ir/src/extract.rs:832` has an unreachable pattern warning
+- [x] Tell the `tpt-telos` owner: 9 files are not rustfmt-clean at HEAD, and `tpt-telos-ir/src/extract.rs:832` has an unreachable pattern warning — no longer applicable: tpt-mathlib no longer depends on tpt-telos, and tpt-telos passed `cargo fmt --check` when re-checked
 - [x] Cap LLM spend: `LlmAgent::with_call_budget` caps total provider calls across a batch (`AgentError::BudgetExceeded`)
 
 ### 9B. Decisions
@@ -154,7 +154,7 @@ features, innovation, and adoption.
 
 ### 9D. Missing features
 - [x] IR: constant scalar multiplication (`scale`, for example `2a ≤ b`). Schema version stays 1; the change is additive. Also in the LaTeX/docstring parsers and the Lean exporter
-- [ ] Certificate search beyond multiplier ±4. A goal that needs a larger weight, such as `5x ≤ 25` from `x ≤ 5`, is reported as `NoCertificate` although the solver proves it. An LP-based search would close this
+- [x] Certificate search beyond multiplier ±4. A goal that needs a larger weight, such as `5x ≤ 25` from `x ≤ 5`, is reported as `NoCertificate` although the solver proves it. An LP-based search would close this (done: exact rational Phase I simplex in `crates/tpt-mathlib-smt/src/lp.rs`, used when enumeration misses)
 - [x] Counterexample search for goals that are not implied (bounded integer search, shown in text, JSON and SARIF)
 - [x] Proptest-driven fuzz target on stable Rust, replacing the deferred cargo-fuzz item
 
@@ -162,16 +162,16 @@ features, innovation, and adoption.
 - [x] `build.rs` helper crate: check contracts at `cargo build` time (`tpt-mathlib-build`; a false contract fails the build)
 - [x] WASM playground (`tpt-mathlib-wasm`, `playground/`). Tested by running the compiled module under Node in CI. Not yet opened in a browser
 - [x] Editor support, part 1: JSON Schema for exports (`schemas/export-v1.schema.json`), wired up in `.vscode/settings.json`
-- [ ] Editor support, part 2: a language server or VS Code extension with inline diagnostics
+- [x] Editor support, part 2: a language server or VS Code extension with inline diagnostics (`editors/vscode/`: a VS Code extension that runs `check --format json` on save. Parsing is tested under Node; not yet run inside VS Code)
 - [x] Render Farkas certificates as human-readable derivations (`tpt-mathlib explain`)
 - [x] GitHub Action that runs `check` and writes SARIF (`action.yml`). **Not run on GitHub yet**: it needs the repository to exist (see Phase 0)
 
 ### 9F. Adoption: examples and templates
-- [ ] Standalone quickstart that works without the `tpt-telos` checkout or Lean — **blocked**: `tpt-mathlib-smt` depends on `tpt-telos` by path. Removing that needs the solver vendored or published; a decision for you
+- [x] Standalone quickstart that works without the `tpt-telos` checkout or Lean — the solver is in-crate now (`decide.rs`); `cargo install --path crates/tpt-mathlib-tools` was verified with no sibling checkout. `cargo test --workspace` still needs `tpt-ml-proven` next to the repo (ML crate)
 - [x] `examples/` cookbook: six runnable examples, each a test in `tests/examples.rs`
 - [x] `cargo generate` template for a verified crate with `build.rs` and a contract file (`templates/verified-crate`). It is tested by building a copy; its git dependency needs the repository to be public
 - [x] "How to write a contract" guide, from a plain-language statement to IR JSON (`docs/writing-contracts.md`). Every example statement in it is proven by the checker
-- [ ] Publish the crates, or document an install path (`cargo install --git`) — **needs your approval** for publishing; the git path needs the repository public
+- [x] Publish the crates, or document an install path (`cargo install --git`) — documented the sibling-checkout install (`cargo install --path crates/tpt-mathlib-tools`, tested). `cargo install --git` does not work yet because of the `../tpt-telos` path dependency. Publishing itself still needs your approval
 
 ### 9G. Follow-ups from this work
 - [ ] Open the WASM playground in a real browser; it is only tested under Node

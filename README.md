@@ -22,7 +22,7 @@ The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
 | Crate | Role |
 | --- | --- |
 | `tpt-mathlib-core` | IR (`Theorem`, `Definition`, `Contract`), versioned JSON, validation |
-| `tpt-mathlib-smt` | Contract proving via the tpt-telos Fourier-Motzkin solver; independent certificate checker |
+| `tpt-mathlib-smt` | Contract proving (in-crate exact entailment decision); independent certificate checker |
 | `tpt-mathlib-tools` | Search index, parallel checker, dependency graph, `tpt-mathlib` CLI |
 | `tpt-mathlib-ffi` | Rust code generation from verified theorems |
 | `tpt-mathlib-agent` | LaTeX/docstring parsers, LLM provider trait, solver-gated LLM agent |
@@ -33,9 +33,9 @@ The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
 
 * Rust 1.100.1 (pinned in `rust-toolchain.toml`).
 * Lean v4.36.0 (pinned in `lean/lean-toolchain`), for the export only.
-* A checkout of [tpt-telos](https://github.com/tpt-solutions/tpt-telos) next to
-  this repository (`../tpt-telos`). The solver and IR come from it as path
-  dependencies.
+* The solver is built in. No `tpt-telos` checkout is needed.
+* For `cargo test --workspace` only: a checkout of `tpt-ml-proven` next to this
+  repository (`../tpt-ml-proven`), used by the ML crate's tests.
 
 ## Quick start
 
@@ -43,6 +43,15 @@ The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
 cargo test --workspace
 cargo run -p tpt-mathlib-tools -- check tests/integration/fixtures/spine.json
 cargo run -p tpt-mathlib-tools -- codegen tests/integration/fixtures/spine.json add_le_add --fail-closed
+```
+
+### Install the CLI
+
+The crates are not published (`publish = false`). From a clone:
+
+```sh
+git clone https://github.com/tpt-solutions/tpt-mathlib
+cargo install --path tpt-mathlib/crates/tpt-mathlib-tools --locked
 ```
 
 ## Demo: the spine example

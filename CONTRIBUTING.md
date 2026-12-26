@@ -26,7 +26,8 @@ Snapshot tests for generated code are rewritten with
 `UPDATE_SNAPSHOTS=1 cargo test -p tpt-mathlib-ffi --test snapshots`. Review the
 diff before committing it.
 
-The tpt-telos path dependency must be checked out at `../tpt-telos`.
+The solver is in-crate, so no sibling checkout is needed for `tpt-mathlib-smt`.
+`tpt-mathlib-ml` still needs `tpt-ml-proven` checked out at `../tpt-ml-proven`.
 
 ## Adding a theorem or fixture
 

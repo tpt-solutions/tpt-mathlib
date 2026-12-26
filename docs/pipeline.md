@@ -31,15 +31,17 @@ decision.
 
 ## Repositories and what they provide
 
-* **tpt-telos.** The Fourier-Motzkin solver and the IR that tpt-mathlib's
-  `smt` crate depends on by path. The sibling checkout is required to build.
+* **tpt-telos.** No longer a dependency. The entailment decision is in-crate
+  (`tpt-mathlib-smt::decide`), so the solver needs no sibling checkout.
 * **tpt-ml-proven.** Machine-learning estimators and 22 contract files
   (`docs/contracts/*.tptc`). tpt-mathlib-ml reads these, and its tests check the
-  real estimators against the mapped bounds.
+  real estimators against the mapped bounds. Its sibling checkout is still
+  required to build the workspace.
 * **tpt-mathlib.** This repository: IR, solver gate, code generation, the agent,
   the CLI, the build helper, and the Lean export.
 * **tpt-math.** Target for generated wrappers. Blocked on the integer/float gap.
-* **tpt-rust6.** Intended target for scientific workloads. Not present locally.
+* **tpt-rust6.** Intended target for scientific workloads. Present at
+  `../tpt-rust6`; its target API has not been confirmed yet.
 
 ## Trust boundary
 
@@ -51,7 +53,7 @@ it is used. See `trust-boundary.md` and `threat-model.md`.
 ## Running the whole thing locally
 
 ```sh
-# Sibling checkouts next to this repository: tpt-telos, tpt-ml-proven.
+# Sibling checkout next to this repository: tpt-ml-proven.
 cargo test --workspace
 cargo run -p tpt-mathlib-tools -- formalize examples/01-spine-latex/spine.tex -o spine.json
 cargo run -p tpt-mathlib-tools -- check spine.json

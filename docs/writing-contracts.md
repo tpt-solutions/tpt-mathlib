@@ -93,10 +93,11 @@ tpt-mathlib explain contracts/export.json add_le_add
 
 ## 5. Limits you may hit
 
-* **Certificate multiplier.** Each Farkas weight is searched in `-4..=4`. A
-  statement that needs a larger weight is reported as `NoCertificate`, even
-  though the solver agrees it holds. Split it into smaller steps, or restate
-  it with a smaller factor. `docs/solver-limits.md` has the full bounds.
+* **Certificate multiplier.** Witnesses with weights in `-4..=4` are found by
+  enumeration. Larger weights, such as the `5` in `5x <= 25` from `x <= 5`, are
+  found by an exact LP. A statement is reported as `NoCertificate` only if
+  neither stage finds a witness, which is rare, and the solver still agrees it
+  holds. `docs/solver-limits.md` has the full bounds.
 * **Size.** At most 12 requirements, 16 variables, and constants up to 2^40 in
   magnitude (coefficients are bounded the same way after scaling).
 * **Equality goals** are proven as two inequalities.

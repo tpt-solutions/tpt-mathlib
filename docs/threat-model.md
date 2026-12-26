@@ -69,10 +69,9 @@ network calls.
 
 ### Sibling-repo drift
 
-*Threat:* the path dependency on `tpt-telos` changes under us.
+*Threat:* a sibling-repository dependency changes under us. The solver no longer has one (it is in-crate); `tpt-ml-proven` is still a path dependency for the ML crate.
 
-*Mitigations:* CI checks out the default branch of `tpt-telos` (no pin yet, so a breaking change there can break this repo). Solver behaviour is
-covered by the soundness property test (`proved_goals_hold_on_a_grid`).
+*Mitigations:* CI checks out the default branch of `tpt-ml-proven` (no pin yet). Entailment behaviour is covered by the soundness property test (`proved_goals_hold_on_a_grid`) and the decision tests in `decide.rs`.
 
 ## Out of scope
 

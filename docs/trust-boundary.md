@@ -8,7 +8,7 @@ Anything else is outside them.
 Only these are verified:
 
 1. **Contract proofs.** `verify_theorem` and `verify_with_certificates` run the
-   tpt-telos FM solver on every obligation. A solver "no" always stops the
+   in-crate entailment decision on every obligation. A solver "no" always stops the
    pipeline.
 2. **Certificates.** Every certificate is re-checked by
    `check_certificate`, which uses only the core IR and does not call the
@@ -19,10 +19,11 @@ Only these are verified:
 
 ## Assumed
 
-* **The tpt-telos solver is sound.** If it wrongly reports entailment, the
-  independent checker still rejects a bad witness, but a solver bug that
-  produces a valid-looking witness for a false goal is not caught. The
-  checker exists to cut that risk down.
+* **The in-crate entailment decision is sound.** It finds a Farkas witness
+  with exact rational LP arithmetic (`lp.rs`). If it wrongly reports
+  entailment, the independent checker still rejects a bad witness, but a bug
+  in the simplex that produces a valid-looking witness for a false goal is not
+  caught. The checker exists to cut that risk down.
 * **The Lean export is faithful.** `tpt-export` maps only the linear fragment
   and fails on anything else, but it trusts the Lean kernel's elaborated type.
 * **The integer semantics match the target.** Strict inequalities are

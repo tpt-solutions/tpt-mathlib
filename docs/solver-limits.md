@@ -1,6 +1,7 @@
 # Solver limits
 
-The decision procedure is the tpt-telos Fourier-Motzkin (FM) solver. Its
+The decision procedure is the in-crate entailment check (`crates/tpt-mathlib-smt/src/decide.rs`), which
+solves exact rational systems with the simplex LP in `lp.rs`. Its
 behaviour sets the limits below. Each limit is enforced in
 `crates/tpt-mathlib-smt/src/limits.rs` before work starts.
 
@@ -8,21 +9,30 @@ behaviour sets the limits below. Each limit is enforced in
 | --- | --- | --- |
 | Hypotheses per obligation | 12 | FM elimination can blow up doubly exponentially in the number of variables. |
 | Variables per obligation | 16 | Same reason. |
-| Coefficient magnitude | 2^40 | Bounds every constant and every variable coefficient in the affine form. Sums add the bounds and scalar factors multiply them, so nested `scale` terms cannot overflow the telos solver's `i64`. |
-| Certificate multiplier | ±4 | The Farkas search is complete only within this bound. A goal that needs a larger multiplier is reported as `NoCertificate`, even though the solver agrees it is entailed. |
-| Certificate search steps | 2,000,000 | Brute force over multiplier vectors. Exceeding it returns `TooLarge`. |
+| Coefficient magnitude | 2^40 | Bounds every constant and every variable coefficient in the affine form. Sums add the bounds and scalar factors multiply them, so nested `scale` terms cannot overflow the `i128` arithmetic of the decision and the certificate search. |
+| Certificate multiplier (enumeration) | ±4 | The first certificate search tries every multiplier vector in this range. It finds the smallest witness it can. |
+| Certificate search steps | 2,000,000 | Size of the enumeration. A larger space skips enumeration and goes straight to the exact LP fallback (`crates/tpt-mathlib-smt/src/lp.rs`). |
+
+Multipliers outside ±4 are found by the LP fallback, which has no multiplier
+bound of its own. Its witnesses are re-checked by `check_certificate`, and
+the checker still rejects multipliers above 2^40. If the exact arithmetic would
+overflow `i128` or `i64`, the LP gives up and the goal is reported as
+`NoCertificate`.
 
 ## Semantics
 
 * Variables range over the integers. Strict inequalities are tightened:
   `l < r` becomes `r − l − 1 ≥ 0`. This is sound for ℤ and not for ℚ.
-* The solver fails closed. Constraints with monomials are refused, and the
-  integer-only fragment is the only one that reaches it.
+* The decision fails closed. Any exact-arithmetic overflow, or a pivot-cap hit, is
+  reported as "not entailed" and never as "entailed". Constraints with
+  monomials are refused before they reach the decision.
 
 ## What "no certificate" means
 
-`ProveError::NoCertificate` means the goal is entailed by the solver but no
-witness exists with multipliers in ±4. It does not mean the goal is false.
+`ProveError::NoCertificate` means the goal is entailed by the solver but the
+search found no witness. The enumeration covers multipliers in ±4, and the LP
+fallback covers larger ones. A `NoCertificate` after both stages, or after an
+arithmetic overflow, does not mean the goal is false.
 `ProveError::NotEntailed` means the solver found the goal is not entailed.
 Both are reported and neither is silently accepted.
 
