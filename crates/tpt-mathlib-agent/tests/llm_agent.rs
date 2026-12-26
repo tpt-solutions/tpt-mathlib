@@ -119,3 +119,25 @@ fn claude_extract_text_reports_api_errors() {
     assert!(claude::extract_text("not json").is_err());
     assert!(claude::extract_text(r#"{"content":[]}"#).is_err());
 }
+
+#[test]
+fn call_budget_caps_total_spend_across_theorems() {
+    // Every reply is wrong, so each theorem would use all three attempts.
+    // A budget of 4 must stop the agent after four calls in total.
+    let agent = LlmAgent::new(MockProvider::new([
+        BAD_SHAPE, BAD_SHAPE, BAD_SHAPE, BAD_SHAPE,
+    ]))
+    .with_call_budget(4);
+    let first = agent.prove(&spine());
+    assert!(
+        matches!(first, Err(AgentError::Exhausted { .. })),
+        "first: {first:?}"
+    );
+    assert_eq!(agent.calls_made(), 3);
+    let second = agent.prove(&spine());
+    assert!(
+        matches!(second, Err(AgentError::BudgetExceeded { budget: 4 })),
+        "second: {second:?}"
+    );
+    assert_eq!(agent.calls_made(), 4);
+}

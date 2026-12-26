@@ -15,6 +15,8 @@ pub enum AgentError {
     BadReply { message: String },
     /// Every attempt was rejected by the solver gate.
     Exhausted { attempts: usize, last_error: String },
+    /// The agent's total provider-call budget is spent.
+    BudgetExceeded { budget: usize },
 }
 
 impl fmt::Display for AgentError {
@@ -31,6 +33,9 @@ impl fmt::Display for AgentError {
                 f,
                 "rejected after {attempts} attempt(s); last error: {last_error}"
             ),
+            AgentError::BudgetExceeded { budget } => {
+                write!(f, "provider-call budget of {budget} is spent")
+            }
         }
     }
 }

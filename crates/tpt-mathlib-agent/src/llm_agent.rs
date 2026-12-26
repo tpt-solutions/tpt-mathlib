@@ -10,6 +10,7 @@
 
 use crate::error::AgentError;
 use crate::provider::LlmProvider;
+use std::cell::Cell;
 use std::fmt::Write;
 use tpt_mathlib_core::{Prop, Theorem};
 use tpt_mathlib_smt::certificate::{Certificate, CERT_FORMAT_VERSION};
@@ -19,6 +20,10 @@ use tpt_mathlib_smt::{verify_with_certificates, VerifiedTheorem};
 pub struct LlmAgent<P: LlmProvider> {
     provider: P,
     max_attempts: usize,
+    /// Most provider calls this agent may make in total, across every theorem
+    /// it proves. `None` means no limit beyond `max_attempts` per theorem.
+    call_budget: Option<usize>,
+    calls: Cell<usize>,
 }
 
 impl<P: LlmProvider> LlmAgent<P> {
@@ -26,6 +31,8 @@ impl<P: LlmProvider> LlmAgent<P> {
         LlmAgent {
             provider,
             max_attempts: 3,
+            call_budget: None,
+            calls: Cell::new(0),
         }
     }
 
@@ -34,13 +41,31 @@ impl<P: LlmProvider> LlmAgent<P> {
         self
     }
 
+    /// Cap the total number of provider calls. A batch of theorems shares this
+    /// budget, so spend is bounded however many theorems are given.
+    pub fn with_call_budget(mut self, calls: usize) -> Self {
+        self.call_budget = Some(calls);
+        self
+    }
+
+    /// Provider calls made so far by this agent.
+    pub fn calls_made(&self) -> usize {
+        self.calls.get()
+    }
+
     /// Ask the model for certificates and verify them. Returns the first
     /// verified result, or the last rejection after `max_attempts` tries.
     pub fn prove(&self, theorem: &Theorem) -> Result<VerifiedTheorem, AgentError> {
         let mut feedback: Option<String> = None;
         let mut last_error = String::new();
         for _ in 0..self.max_attempts {
+            if let Some(budget) = self.call_budget {
+                if self.calls.get() >= budget {
+                    return Err(AgentError::BudgetExceeded { budget });
+                }
+            }
             let prompt = build_prompt(theorem, feedback.as_deref());
+            self.calls.set(self.calls.get() + 1);
             let reply = self
                 .provider
                 .complete(&prompt)
