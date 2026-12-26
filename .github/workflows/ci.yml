@@ -9,7 +9,11 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,21 +23,38 @@ jobs:
         with:
           repository: tpt-solutions/tpt-telos
           path: tpt-telos
+      # tpt-mathlib-ml's dev-dependencies are path dependencies on the sibling
+      # tpt-ml-proven checkout (../../../tpt-ml-proven). Cargo loads every
+      # workspace manifest, so the checkout must exist or the whole workspace fails.
+      - uses: actions/checkout@v4
+        with:
+          repository: tpt-solutions/tpt-ml-proven
+          path: tpt-ml-proven
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.100.1
           components: rustfmt, clippy
+      # Named packages, not --all: `cargo fmt --all` also formats the sibling
+      # tpt-telos checkout, which is not this repo's code. Add new crates here.
       - name: Format
         working-directory: tpt-mathlib
-        run: cargo fmt --all -- --check
+        run: >
+          cargo fmt --check
+          -p tpt-mathlib-core -p tpt-mathlib-smt -p tpt-mathlib-tools
+          -p tpt-mathlib-ffi -p tpt-mathlib-agent -p tpt-mathlib-ml
       - name: Clippy
         working-directory: tpt-mathlib
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
         working-directory: tpt-mathlib
         run: cargo test --workspace
+      # Licence policy is platform-independent, so it runs once, on Linux.
+      - name: Install cargo-deny
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
       - name: Licence and dependency policy
+        if: matrix.os == 'ubuntu-latest'
         working-directory: tpt-mathlib
-        run: |
-          cargo install cargo-deny --locked
-          cargo deny check
+        run: cargo deny check
