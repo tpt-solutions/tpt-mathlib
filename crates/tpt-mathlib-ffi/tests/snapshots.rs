@@ -4,7 +4,8 @@
 use std::path::PathBuf;
 use tpt_mathlib_core::parse_export;
 use tpt_mathlib_ffi::{
-    emit_checked_wrapper, emit_exact_checked_wrapper, emit_stub, ContractChecks, WrapperTarget,
+    emit_checked_wrapper, emit_exact_checked_wrapper, emit_f64_checked_wrapper, emit_stub,
+    ContractChecks, WrapperTarget,
 };
 use tpt_mathlib_smt::verify_theorem;
 
@@ -73,6 +74,39 @@ fn exact_checked_wrapper_snapshot() {
 }
 
 #[test]
+fn debug_checked_wrapper_snapshot() {
+    let target = WrapperTarget {
+        path: "super::target::sum_ab".into(),
+        return_type: Some("i64".into()),
+    };
+    let out =
+        emit_checked_wrapper(&verified_spine(), &target, ContractChecks::DebugAssert).unwrap();
+    check_snapshot("add_le_add_debug_checked.rs", &out);
+}
+
+#[test]
+fn f64_checked_wrapper_snapshot() {
+    let target = WrapperTarget {
+        path: "super::f64_target::sum_ab".into(),
+        return_type: Some("f64".into()),
+    };
+    let out =
+        emit_f64_checked_wrapper(&verified_spine(), &target, ContractChecks::FailClosed).unwrap();
+    check_snapshot("add_le_add_f64_checked.rs", &out);
+}
+
+#[test]
+fn f64_wrapper_rejects_debug_assert_checks() {
+    let target = WrapperTarget {
+        path: "super::f64_target::sum_ab".into(),
+        return_type: Some("f64".into()),
+    };
+    assert!(
+        emit_f64_checked_wrapper(&verified_spine(), &target, ContractChecks::DebugAssert).is_err()
+    );
+}
+
+#[test]
 fn generated_code_contains_no_unsafe() {
     let v = verified_spine();
     let target = WrapperTarget {
@@ -83,6 +117,7 @@ fn generated_code_contains_no_unsafe() {
         emit_stub(&v, ContractChecks::DebugAssert).unwrap(),
         emit_stub(&v, ContractChecks::FailClosed).unwrap(),
         emit_checked_wrapper(&v, &target, ContractChecks::FailClosed).unwrap(),
+        emit_f64_checked_wrapper(&v, &target, ContractChecks::FailClosed).unwrap(),
     ] {
         assert!(
             !out.contains("unsafe"),

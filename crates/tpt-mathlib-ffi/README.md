@@ -15,6 +15,7 @@ theorem cannot reach the code generator. See
 | `emit_stub(&VerifiedTheorem, ContractChecks)` | `pub fn NAME(vars...)` with the `requires` and `ensures` checks around an empty body, for you to fill in |
 | `emit_checked_wrapper(&VerifiedTheorem, &WrapperTarget, ContractChecks)` | `pub fn checked_NAME(vars...) -> Result<R, ContractViolation>`. It checks `requires`, calls the target, then checks `ensures` |
 | `emit_exact_checked_wrapper(&VerifiedTheorem, &WrapperTarget, ContractChecks)` | Same as above, but the target receives each variable as an exact `tpt_math_exact::BigRational`. Use this for `tpt-math-exact` |
+| `emit_f64_checked_wrapper(&VerifiedTheorem, &WrapperTarget, ContractChecks)` | Same as above, for an `f64` target. Inputs are checked exactly, NaN and infinities are rejected, and the result is not checked. Requires `FailClosed`. See the `f64` policy in [docs/ffi-target-tpt-math.md](../../docs/ffi-target-tpt-math.md) |
 
 Both return the generated source as a `String`, or an `EmitError`.
 

@@ -7,6 +7,6 @@
 pub mod emit;
 
 pub use emit::{
-    emit_checked_wrapper, emit_exact_checked_wrapper, emit_stub, ContractChecks, EmitError,
-    WrapperTarget,
+    emit_checked_wrapper, emit_exact_checked_wrapper, emit_f64_checked_wrapper, emit_stub,
+    ContractChecks, EmitError, WrapperTarget,
 };
