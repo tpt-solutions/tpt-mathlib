@@ -1,0 +1,44 @@
+{
+  "name": "tpt-mathlib-vscode",
+  "displayName": "tpt-mathlib",
+  "description": "Inline diagnostics for tpt-mathlib exports: unproven theorems are marked where they are defined.",
+  "version": "0.1.0",
+  "publisher": "tpt-solutions",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tpt-solutions/tpt-mathlib"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "tptMathlib.check",
+        "title": "tpt-mathlib: Check theorems in this export"
+      }
+    ],
+    "configuration": {
+      "title": "tpt-mathlib",
+      "properties": {
+        "tptMathlib.executable": {
+          "type": "string",
+          "default": "tpt-mathlib",
+          "description": "Path to the tpt-mathlib CLI. Install it with `cargo install --path crates/tpt-mathlib-tools`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/diagnostics.test.js"
+  }
+}
