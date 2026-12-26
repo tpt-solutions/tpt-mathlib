@@ -11,8 +11,10 @@ Zlib, Unicode, or dual MIT/Apache-2.0. Apache-2.0-only dependencies are banned
 
 ## Status
 
-Phase 1 (end-to-end spine) works, and Phases 2–5 are implemented. Phase 6 is
-blocked on open questions, and some Phase 0 and 7 items need your approval.
+Phase 1 (end-to-end spine) works, and Phases 2–6 are implemented. Phase 6 is
+partly done: the linear ML clauses are mapped and proven, while gradient
+descent and SGD convergence cannot be stated in the IR. Some Phase 0 and 7
+items need your approval.
 The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
 
 ## Layout
@@ -24,7 +26,7 @@ The full breakdown is in [docs/phase-status.md](docs/phase-status.md).
 | `tpt-mathlib-tools` | Search index, parallel checker, dependency graph, `tpt-mathlib` CLI |
 | `tpt-mathlib-ffi` | Rust code generation from verified theorems |
 | `tpt-mathlib-agent` | LaTeX/docstring parsers, LLM provider trait, solver-gated LLM agent |
-| `tpt-mathlib-ml` | Skeleton only (Phase 6 blocked) |
+| `tpt-mathlib-ml` | Maps `tpt-ml-proven` linear contracts onto the IR and proves them (see [ML mapping report](docs/ml-mapping-report.md)) |
 | `lean/` | Lean 4 spine theorem and the `tpt-export` JSON exporter |
 
 ## Requirements

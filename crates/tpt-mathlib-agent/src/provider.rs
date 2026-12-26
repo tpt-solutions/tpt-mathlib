@@ -127,15 +127,26 @@ pub mod claude {
             client: reqwest::blocking::Client,
         }
 
+        /// Upper bound on connecting to the API.
+        pub const CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+        /// Upper bound on a whole request, including the model's reply. Without
+        /// it a stalled connection would block the agent indefinitely.
+        pub const REQUEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
+
         impl ClaudeProvider {
             pub fn from_env() -> Result<Self, ProviderError> {
                 let api_key = std::env::var(API_KEY_ENV)
                     .map_err(|_| ProviderError::Transport(format!("{API_KEY_ENV} is not set")))?;
+                let client = reqwest::blocking::Client::builder()
+                    .connect_timeout(CONNECT_TIMEOUT)
+                    .timeout(REQUEST_TIMEOUT)
+                    .build()
+                    .map_err(|e| ProviderError::Transport(e.to_string()))?;
                 Ok(ClaudeProvider {
                     api_key,
                     model: DEFAULT_MODEL.to_string(),
                     max_tokens: 2048,
-                    client: reqwest::blocking::Client::new(),
+                    client,
                 })
             }
 

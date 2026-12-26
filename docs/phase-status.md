@@ -13,8 +13,8 @@ Done: `.gitignore` (kept), workspace `Cargo.toml`, `rust-toolchain.toml`,
 Not done, needs your approval:
 * **GitHub remote `tpt-solutions/tpt-mathlib`.** Creating it and pushing are
   outward-facing actions, so I did not do them.
-* **Tag `v0.1.0-spine`.** Nothing has been committed, so there is nothing to
-  tag. Tagging needs a commit, which needs your go-ahead.
+* **Tag `v0.1.0-spine`.** The repository now has commits, so the tag can be
+  created. Creating it still needs your go-ahead.
 
 Open question: the Mathlib pin. The Lean project pins Lean v4.36.0 and has no
 Mathlib dependency yet.
