@@ -24,7 +24,8 @@ tarpaulin-report.*
 flamegraph.svg
 
 # Editors and IDEs
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .idea/
 *.swp
 *.swo

@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["**/export.json", "**/*.export.json"],
+      "url": "./schemas/export-v1.schema.json"
+    }
+  ]
+}

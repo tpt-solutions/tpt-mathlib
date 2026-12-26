@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tpt-solutions/tpt-mathlib/schemas/export-v1.schema.json",
+  "title": "tpt-mathlib export (schema version 1)",
+  "description": "The JSON export read by tpt-mathlib. See docs/ir-schema-v1.md. Editors that understand JSON Schema use this for validation and completion.",
+  "type": "object",
+  "required": ["schema_version", "theorems"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "theorems": { "type": "array", "items": { "$ref": "#/$defs/theorem" } },
+    "definitions": { "type": "array", "items": { "$ref": "#/$defs/definition" } }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_']*$",
+      "maxLength": 128
+    },
+    "theorem": {
+      "type": "object",
+      "required": ["name", "contract"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "statement": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "depends_on": { "type": "array", "items": { "type": "string" } },
+        "contract": {
+          "type": "object",
+          "properties": {
+            "requires": { "type": "array", "items": { "$ref": "#/$defs/prop" } },
+            "ensures": { "type": "array", "items": { "$ref": "#/$defs/prop" } }
+          }
+        }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "required": ["name", "params", "body"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+        "body": { "$ref": "#/$defs/expr" }
+      }
+    },
+    "prop": {
+      "type": "object",
+      "required": ["lhs", "rel", "rhs"],
+      "properties": {
+        "lhs": { "$ref": "#/$defs/expr" },
+        "rel": { "enum": ["le", "lt", "eq"] },
+        "rhs": { "$ref": "#/$defs/expr" }
+      }
+    },
+    "expr": {
+      "description": "Linear integer arithmetic. Only an integer constant may multiply (scale).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "name"],
+          "properties": {
+            "kind": { "const": "var" },
+            "name": { "$ref": "#/$defs/identifier" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": { "const": "int" },
+            "value": { "type": "integer" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "lhs", "rhs"],
+          "properties": {
+            "kind": { "const": "add" },
+            "lhs": { "$ref": "#/$defs/expr" },
+            "rhs": { "$ref": "#/$defs/expr" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "lhs", "rhs"],
+          "properties": {
+            "kind": { "const": "sub" },
+            "lhs": { "$ref": "#/$defs/expr" },
+            "rhs": { "$ref": "#/$defs/expr" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "arg"],
+          "properties": {
+            "kind": { "const": "neg" },
+            "arg": { "$ref": "#/$defs/expr" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "factor", "arg"],
+          "properties": {
+            "kind": { "const": "scale" },
+            "factor": { "type": "integer" },
+            "arg": { "$ref": "#/$defs/expr" }
+          }
+        }
+      ]
+    }
+  }
+}
