@@ -71,3 +71,35 @@ fn lean_export_with_scale_node_is_proven() {
         "2 * a <= 2 * c from a <= c must be proven"
     );
 }
+
+#[test]
+fn scaled_bound_latex_is_proven() {
+    assert_eq!(
+        verdicts("05-scaled-bound-latex/scaled.tex"),
+        vec![("scaled_bound".to_string(), true)]
+    );
+}
+
+#[test]
+fn learning_rate_docstring_is_proven() {
+    assert_eq!(
+        verdicts("06-learning-rate-docstring/learning_rate.py"),
+        vec![("doubled_rate_bounded".to_string(), true)]
+    );
+}
+
+#[test]
+fn verified_crate_template_contract_is_proven() {
+    // The template's contract must stay provable, or a new user's first build fails.
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../templates/verified-crate/contracts/export.json");
+    let src = std::fs::read_to_string(&path).expect("template contract present");
+    let export = tpt_mathlib_core::parse_export(&src).expect("template contract parses");
+    for t in &export.theorems {
+        assert!(
+            check_theorem(t).is_ok(),
+            "template theorem {} must be proven",
+            t.name
+        );
+    }
+}

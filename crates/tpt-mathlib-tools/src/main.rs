@@ -16,12 +16,15 @@ use tpt_mathlib_agent::{parse_docstring, parse_latex};
 use tpt_mathlib_core::{parse_export, to_json_pretty, Export};
 use tpt_mathlib_ffi::{emit_checked_wrapper, emit_stub, ContractChecks, WrapperTarget};
 use tpt_mathlib_smt::verify_theorem;
-use tpt_mathlib_tools::{check_all, check_all_sequential, CheckReport, DepGraph, TheoremIndex};
+use tpt_mathlib_tools::{
+    check_all, check_all_sequential, check_cached, CheckReport, DepGraph, ProofCache, TheoremIndex,
+};
 
 const USAGE: &str = "usage:
   tpt-mathlib search    <export.json> <query words...> [--limit N]
   tpt-mathlib formalize <file.tex|file.py> [--kind latex|docstring] [-o export.json]
-  tpt-mathlib check   <export.json> [--threads N] [--sequential] [--format text|json]
+  tpt-mathlib explain   <export.json> <theorem>
+  tpt-mathlib check   <export.json> [--threads N] [--sequential] [--cache DIR] [--format text|json|sarif]
   tpt-mathlib graph   <export.json> (--dot | --json | --order | --cycles | --deps NAME | --dependents NAME)
   tpt-mathlib codegen <export.json> <theorem> [--fail-closed] [--wrapper PATH[:RET] | --wrapper PATH --returns TYPE]";
 
@@ -55,6 +58,7 @@ fn run(args: &[String]) -> Res {
     match cmd.as_str() {
         "search" => cmd_search(rest),
         "formalize" => cmd_formalize(rest),
+        "explain" => cmd_explain(rest),
         "check" => cmd_check(rest),
         "graph" => cmd_graph(rest),
         "codegen" => cmd_codegen(rest),
@@ -129,6 +133,7 @@ fn cmd_search(args: &[String]) -> Res {
 enum OutputFormat {
     Text,
     Json,
+    Sarif,
 }
 
 /// Pull `--format text|json` out of `args`; text is the default.
@@ -136,14 +141,15 @@ fn output_format(args: &mut Vec<String>) -> Result<OutputFormat, Problem> {
     match take_value(args, "--format")?.as_deref() {
         None | Some("text") => Ok(OutputFormat::Text),
         Some("json") => Ok(OutputFormat::Json),
+        Some("sarif") => Ok(OutputFormat::Sarif),
         Some(other) => Err(Problem::Usage(format!(
-            "--format expects text or json, got {other:?}"
+            "--format expects text, json or sarif, got {other:?}"
         ))),
     }
 }
 
 /// The machine-readable check report: one entry per theorem, plus totals.
-fn check_report_json(reports: &[CheckReport]) -> serde_json::Value {
+fn check_report_json(reports: &[CheckReport], export: &Export) -> serde_json::Value {
     let theorems: Vec<serde_json::Value> = reports
         .iter()
         .map(|r| match &r.result {
@@ -158,6 +164,7 @@ fn check_report_json(reports: &[CheckReport]) -> serde_json::Value {
                 "ok": false,
                 "certificates": 0,
                 "error": e,
+                "counterexample": counterexample_for(export, &r.name),
             }),
         })
         .collect();
@@ -166,6 +173,60 @@ fn check_report_json(reports: &[CheckReport]) -> serde_json::Value {
         "checked": reports.len(),
         "failed": failed,
         "theorems": theorems,
+    })
+}
+
+/// A counterexample description for the named theorem, if one exists in the box
+/// the search covers. See `tpt_mathlib_tools::counterexample`.
+fn counterexample_for(export: &Export, name: &str) -> Option<String> {
+    export
+        .theorem(name)
+        .and_then(tpt_mathlib_tools::counterexample::describe)
+}
+
+/// SARIF 2.1.0 for GitHub code scanning. Only failing theorems become results,
+/// since a SARIF result is a finding. `source` is the export path, which is
+/// the only location the checker knows.
+fn check_report_sarif(reports: &[CheckReport], export: &Export, source: &str) -> serde_json::Value {
+    let results: Vec<serde_json::Value> = reports
+        .iter()
+        .filter_map(|r| {
+            let Err(e) = &r.result else { return None };
+            let mut text = format!("theorem `{}` is not proven: {e}", r.name);
+            if let Some(ce) = counterexample_for(export, &r.name) {
+                text.push_str(&format!("; counterexample: {ce}"));
+            }
+            Some(serde_json::json!({
+                "ruleId": "tpt-mathlib/unproven",
+                "level": "error",
+                "message": { "text": text },
+                "locations": [{
+                    "physicalLocation": {
+                        "artifactLocation": { "uri": source }
+                    },
+                    "logicalLocations": [{ "name": r.name, "kind": "function" }]
+                }]
+            }))
+        })
+        .collect();
+    serde_json::json!({
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": "tpt-mathlib",
+                    "version": env!("CARGO_PKG_VERSION"),
+                    "informationUri": "https://github.com/tpt-solutions/tpt-mathlib",
+                    "rules": [{
+                        "id": "tpt-mathlib/unproven",
+                        "shortDescription": { "text": "A theorem's ensures clauses are not entailed by its requires clauses" },
+                        "defaultConfiguration": { "level": "error" }
+                    }]
+                }
+            },
+            "results": results
+        }]
     })
 }
 
@@ -202,6 +263,20 @@ fn formalize_source(kind: SourceKind, src: &str) -> Result<Export, Problem> {
     Ok(to_export(theorems))
 }
 
+fn cmd_explain(args: &[String]) -> Res {
+    let export = load(args.first())?;
+    let name = args
+        .get(1)
+        .ok_or_else(|| Problem::Usage("explain needs a theorem name".into()))?;
+    let theorem = export
+        .theorem(name)
+        .ok_or_else(|| Problem::Failed(format!("no theorem named {name:?}")))?;
+    let text =
+        tpt_mathlib_tools::explain::explain(theorem).map_err(|e| Problem::Failed(e.to_string()))?;
+    print!("{text}");
+    Ok(ExitCode::SUCCESS)
+}
+
 fn cmd_formalize(args: &[String]) -> Res {
     let mut args = args.to_vec();
     let kind = take_value(&mut args, "--kind")?;
@@ -232,10 +307,16 @@ fn cmd_check(args: &[String]) -> Res {
         None => 0,
     };
     let sequential = take_switch(&mut args, "--sequential");
+    let cache_dir = take_value(&mut args, "--cache")?;
     let format = output_format(&mut args)?;
+    let path = args.first().cloned().unwrap_or_default();
     let export = load(args.first())?;
 
-    let reports = if sequential {
+    let reports = if let Some(dir) = cache_dir {
+        let cache = ProofCache::open(&dir)
+            .map_err(|e| Problem::Failed(format!("cannot open cache {dir}: {e}")))?;
+        check_cached(&export, &cache)
+    } else if sequential {
         check_all_sequential(&export)
     } else {
         check_all(&export, threads).map_err(Problem::Failed)?
@@ -246,13 +327,21 @@ fn cmd_check(args: &[String]) -> Res {
             for r in &reports {
                 match &r.result {
                     Ok(n) => println!("ok    {} ({n} certificate(s))", r.name),
-                    Err(e) => println!("FAIL  {}: {e}", r.name),
+                    Err(e) => {
+                        println!("FAIL  {}: {e}", r.name);
+                        if let Some(ce) = counterexample_for(&export, &r.name) {
+                            println!("      counterexample: {ce}");
+                        }
+                    }
                 }
             }
             println!("{} checked, {failures} failed", reports.len());
         }
         OutputFormat::Json => {
-            println!("{}", check_report_json(&reports));
+            println!("{}", check_report_json(&reports, &export));
+        }
+        OutputFormat::Sarif => {
+            println!("{}", check_report_sarif(&reports, &export, &path));
         }
     }
     Ok(if failures == 0 {
@@ -431,6 +520,33 @@ mod tests {
     }
 
     #[test]
+    fn sarif_has_one_result_per_failing_theorem_only() {
+        let reports = vec![
+            CheckReport {
+                name: "ok_one".into(),
+                result: Ok(1),
+            },
+            CheckReport {
+                name: "bad_one".into(),
+                result: Err("not entailed".into()),
+            },
+        ];
+        let v = check_report_sarif(
+            &reports,
+            &Export::new(vec![], vec![]),
+            "examples/x/export.json",
+        );
+        assert_eq!(v["version"], "2.1.0");
+        let results = v["runs"][0]["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0]["ruleId"], "tpt-mathlib/unproven");
+        assert_eq!(
+            results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+            "examples/x/export.json"
+        );
+    }
+
+    #[test]
     fn check_json_reports_counts_and_errors() {
         let reports = vec![
             CheckReport {
@@ -442,7 +558,7 @@ mod tests {
                 result: Err("not entailed".into()),
             },
         ];
-        let v = check_report_json(&reports);
+        let v = check_report_json(&reports, &Export::new(vec![], vec![]));
         assert_eq!(v["checked"], 2);
         assert_eq!(v["failed"], 1);
         assert_eq!(v["theorems"][0]["ok"], true);

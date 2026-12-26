@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "scaled_bound",
+      "tags": [],
+      "depends_on": [],
+      "contract": {
+        "requires": [
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "x"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 5
+            }
+          }
+        ],
+        "ensures": [
+          {
+            "lhs": {
+              "kind": "scale",
+              "factor": 4,
+              "arg": {
+                "kind": "var",
+                "name": "x"
+              }
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 20
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": []
+}

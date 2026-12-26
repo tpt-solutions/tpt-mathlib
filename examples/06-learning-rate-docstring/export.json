@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "theorems": [
+    {
+      "name": "doubled_rate_bounded",
+      "tags": [],
+      "depends_on": [],
+      "contract": {
+        "requires": [
+          {
+            "lhs": {
+              "kind": "int",
+              "value": 0
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "var",
+              "name": "lr"
+            }
+          },
+          {
+            "lhs": {
+              "kind": "var",
+              "name": "lr"
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 1
+            }
+          }
+        ],
+        "ensures": [
+          {
+            "lhs": {
+              "kind": "scale",
+              "factor": 2,
+              "arg": {
+                "kind": "var",
+                "name": "lr"
+              }
+            },
+            "rel": "le",
+            "rhs": {
+              "kind": "int",
+              "value": 2
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": []
+}
