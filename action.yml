@@ -1,0 +1,70 @@
+# Composite action: verify a tpt-mathlib export and write SARIF for code scanning.
+#
+# The solver is a path dependency on the sibling tpt-telos repository, so this
+# action checks out tpt-mathlib and tpt-telos itself. The calling workflow must
+# check out its own repository (which holds the export) first, and should upload
+# the SARIF file with github/codeql-action/upload-sarif. Example:
+#
+#   - uses: actions/checkout@v4
+#   - id: tpt
+#     uses: tpt-solutions/tpt-mathlib@master
+#     with:
+#       export: contracts/export.json
+#   - if: always()
+#     uses: github/codeql-action/upload-sarif@v3
+#     with:
+#       sarif_file: ${{ steps.tpt.outputs.sarif }}
+#
+# The step fails when a theorem is not proven, after the SARIF file is written,
+# so the upload still runs under `if: always()`.
+name: tpt-mathlib check
+description: Prove the theorems in a tpt-mathlib export and report failures as SARIF.
+inputs:
+  export:
+    description: Path to the export JSON, relative to the repository root.
+    required: true
+  mathlib-ref:
+    description: tpt-mathlib git ref to build.
+    required: false
+    default: master
+  telos-ref:
+    description: tpt-telos git ref to build against.
+    required: false
+    default: master
+outputs:
+  sarif:
+    description: Path of the SARIF report written by the check.
+    value: ${{ steps.check.outputs.sarif }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: tpt-solutions/tpt-mathlib
+        ref: ${{ inputs.mathlib-ref }}
+        path: tpt-mathlib-action
+    - uses: actions/checkout@v4
+      with:
+        repository: tpt-solutions/tpt-telos
+        ref: ${{ inputs.telos-ref }}
+        path: tpt-telos
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: 1.100.1
+    - name: Build the checker
+      shell: bash
+      working-directory: tpt-mathlib-action
+      run: cargo build --release -p tpt-mathlib-tools
+    - id: check
+      name: Check the export
+      shell: bash
+      env:
+        EXPORT: ${{ inputs.export }}
+      run: |
+        sarif="$GITHUB_WORKSPACE/tpt-mathlib.sarif"
+        set +e
+        "$GITHUB_WORKSPACE/tpt-mathlib-action/target/release/tpt-mathlib" \
+          check "$GITHUB_WORKSPACE/$EXPORT" --format sarif > "$sarif"
+        code=$?
+        echo "sarif=$sarif" >> "$GITHUB_OUTPUT"
+        exit $code
