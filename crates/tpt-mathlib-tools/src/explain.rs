@@ -58,44 +58,51 @@ fn explain_certificate(cert: &Certificate) -> String {
     let (coeffs, constant) = weighted_sum(&rows, &multipliers);
 
     let mut out = String::new();
-    out.push_str(&format!("To show {goal}, assume its negation fails:\n"));
+    out.push_str(&format!("Why {goal} holds:\n"));
     out.push_str(&format!(
-        "  the negated goal is the row  {}\n",
+        "  Assume the opposite, that {goal} is false. Over whole numbers that\n  \
+         is the same as the single fact  {}  (written as a quantity that must be\n  \
+         zero or more).\n",
         render_row(&negated)
     ));
-    out.push_str("Weights on the rows:\n");
+    out.push_str("  Multiply each fact by its weight and add the results together:\n");
     let labels = cert
         .premises
         .iter()
-        .map(|p| format!("hypothesis {p}"))
-        .chain(std::iter::once("negated goal".to_string()));
+        .map(|p| format!("the hypothesis {p}"))
+        .chain(std::iter::once("the assumed-false goal".to_string()));
     let mut any = false;
     for ((label, row), m) in labels.zip(&rows).zip(&multipliers) {
         if *m == 0 {
             continue;
         }
         any = true;
-        out.push_str(&format!("  {m} × [{}]   from {label}\n", render_row(row)));
+        out.push_str(&format!(
+            "    weight {m}:  {}   (from {label})\n",
+            render_row(row)
+        ));
     }
     if !any {
-        out.push_str("  (none: the premises are contradictory on their own)\n");
+        out.push_str("    (no weights: the hypotheses contradict each other on their own)\n");
     }
     let variables_cancel = coeffs.values().all(|c| *c == 0);
-    out.push_str(&format!(
-        "The weighted sum has constant {constant}, and {}.\n",
-        if variables_cancel {
-            "every variable cancels"
-        } else {
-            "some variables do not cancel"
-        }
-    ));
     if constant < 0 && variables_cancel {
         out.push_str(&format!(
-            "Inequality rows are ≥ 0 and equality rows are = 0, so the weighted sum is ≥ 0. It equals {constant} < 0, which is impossible. So the goal follows.\n"
+            "  Every letter cancels out, and what is left is the number {constant}.\n"
+        ));
+        out.push_str(
+            "  A sum of quantities that are each zero or more cannot be negative,\n  \
+             so the assumption is impossible. Therefore the goal holds.\n",
+        );
+    } else if variables_cancel {
+        out.push_str(&format!(
+            "  Every letter cancels out, and the result is {constant}. That is not negative,\n  \
+             so these weights do not prove the goal.\n"
         ));
     } else {
         out.push_str(
-            "(this certificate does not reduce to a negative constant; see the checker)\n",
+            "  Some letters are left over, so these weights do not prove the goal.\n  \
+             (the independent checker rejects this certificate)\n",
         );
     }
     out
@@ -107,7 +114,7 @@ pub fn explain(theorem: &Theorem) -> Result<String, ProveError> {
     let mut out = format!("Theorem `{}`\n", theorem.name);
     for (i, cert) in verified.certificates().iter().enumerate() {
         out.push_str(&format!(
-            "\nGoal {} of {}:\n",
+            "\nGoal {} of {}\n",
             i + 1,
             verified.certificates().len()
         ));
@@ -140,10 +147,11 @@ mod tests {
             },
         );
         let text = explain(&t).expect("proven");
-        assert!(text.contains("hypothesis a ≤ c"), "{text}");
-        assert!(text.contains("hypothesis b ≤ d"), "{text}");
-        assert!(text.contains("negated goal"), "{text}");
-        assert!(text.contains("equals -1"), "{text}");
+        assert!(text.contains("the hypothesis a ≤ c"), "{text}");
+        assert!(text.contains("the hypothesis b ≤ d"), "{text}");
+        assert!(text.contains("the assumed-false goal"), "{text}");
+        assert!(text.contains("the number -1"), "{text}");
+        assert!(text.contains("Therefore the goal holds"), "{text}");
     }
 
     #[test]
