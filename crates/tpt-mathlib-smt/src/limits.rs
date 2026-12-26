@@ -14,7 +14,7 @@ pub const MAX_VARIABLES: usize = 16;
 pub const MAX_CONSTANT: i64 = 1 << 40;
 
 /// Largest absolute multiplier the certificate search will try.
-pub const MAX_MULTIPLIER: i64 = 2;
+pub const MAX_MULTIPLIER: i64 = 4;
 
 /// Upper bound on candidate multiplier vectors the certificate search may
 /// enumerate for one goal before giving up.

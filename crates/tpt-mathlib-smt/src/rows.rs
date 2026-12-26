@@ -32,6 +32,14 @@ fn affine(e: &Expr) -> (BTreeMap<String, i128>, i128) {
             let (c, k) = affine(arg);
             combine((BTreeMap::new(), 0), (c, k), -1)
         }
+        Expr::Scale { factor, arg } => {
+            let (c, k) = affine(arg);
+            let f = i128::from(*factor);
+            let mut coeffs: BTreeMap<String, i128> =
+                c.into_iter().map(|(v, x)| (v, x * f)).collect();
+            coeffs.retain(|_, x| *x != 0);
+            (coeffs, k * f)
+        }
     }
 }
 

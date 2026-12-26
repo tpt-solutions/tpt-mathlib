@@ -210,3 +210,38 @@ proptest! {
         let _ = parse_export(&doc.to_string());
     }
 }
+
+#[test]
+fn scale_expression_parses_and_round_trips() {
+    let src = r#"{
+      "schema_version": 1,
+      "theorems": [{
+        "name": "double_le",
+        "contract": {
+          "requires": [{"lhs": {"kind": "var", "name": "a"}, "rel": "le", "rhs": {"kind": "var", "name": "c"}}],
+          "ensures": [{
+            "lhs": {"kind": "scale", "factor": 2, "arg": {"kind": "var", "name": "a"}},
+            "rel": "le",
+            "rhs": {"kind": "scale", "factor": 2, "arg": {"kind": "var", "name": "c"}}
+          }]
+        }
+      }],
+      "definitions": []
+    }"#;
+    let export = tpt_mathlib_core::parse_export(src).expect("scale must be accepted");
+    let lhs = &export.theorems[0].contract.ensures[0].lhs;
+    assert_eq!(
+        lhs,
+        &tpt_mathlib_core::Expr::scale(2, tpt_mathlib_core::Expr::var("a"))
+    );
+    let json = tpt_mathlib_core::to_json_pretty(&export).unwrap();
+    assert_eq!(tpt_mathlib_core::parse_export(&json).unwrap(), export);
+}
+
+#[test]
+fn scale_factor_must_be_an_integer() {
+    let src = r#"{"schema_version":1,"theorems":[{"name":"t","contract":{"requires":[],
+      "ensures":[{"lhs":{"kind":"scale","factor":1.5,"arg":{"kind":"var","name":"a"}},
+      "rel":"le","rhs":{"kind":"int","value":0}}]}}],"definitions":[]}"#;
+    assert!(tpt_mathlib_core::parse_export(src).is_err());
+}

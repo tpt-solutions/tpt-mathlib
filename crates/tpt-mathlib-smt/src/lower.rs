@@ -16,6 +16,22 @@ pub fn linear(e: &Expr) -> Linear {
         Expr::Add { lhs, rhs } => linear(lhs).add(&linear(rhs)),
         Expr::Sub { lhs, rhs } => linear(lhs).sub(&linear(rhs)),
         Expr::Neg { arg } => linear(arg).neg(),
+        Expr::Scale { factor, arg } => scaled(&linear(arg), *factor),
+    }
+}
+
+/// `factor * lin`. Callers bound `factor` and the coefficients first (see
+/// `prove`), so these products fit in `i64`.
+fn scaled(lin: &Linear, factor: i64) -> Linear {
+    Linear {
+        terms: lin
+            .terms
+            .iter()
+            .map(|(v, c)| (v.clone(), c * factor))
+            .filter(|(_, c)| *c != 0)
+            .collect(),
+        constant: lin.constant * factor,
+        products: Vec::new(),
     }
 }
 

@@ -209,35 +209,34 @@ fn guard(premises: &[Prop], goal: &Prop) -> Result<(), ProveError> {
     }
     for p in premises.iter().chain(std::iter::once(goal)) {
         for e in [&p.lhs, &p.rhs] {
-            if let Some(c) = largest_constant(e) {
-                if c.unsigned_abs() > MAX_CONSTANT as u64 {
-                    return Err(ProveError::TooLarge {
-                        what: "constant magnitude",
-                        limit: MAX_CONSTANT as u64,
-                        actual: c.unsigned_abs(),
-                    });
-                }
+            let bound = coefficient_bound(e);
+            if bound > u128::from(MAX_CONSTANT.unsigned_abs()) {
+                return Err(ProveError::TooLarge {
+                    what: "coefficient magnitude",
+                    limit: MAX_CONSTANT.unsigned_abs(),
+                    actual: u64::try_from(bound).unwrap_or(u64::MAX),
+                });
             }
         }
     }
     Ok(())
 }
 
-fn largest_constant(e: &Expr) -> Option<i64> {
+/// An upper bound on the magnitude of any coefficient or constant the affine
+/// form of `e` can produce. Sums add the bounds and products multiply them,
+/// so nested scalings cannot overflow the solver's `i64` coefficients unnoticed.
+/// Saturates rather than wrapping.
+fn coefficient_bound(e: &Expr) -> u128 {
     match e {
-        Expr::Var { .. } => None,
-        Expr::Int { value } => Some(*value),
+        Expr::Var { .. } => 1,
+        Expr::Int { value } => u128::from(value.unsigned_abs()),
         Expr::Add { lhs, rhs } | Expr::Sub { lhs, rhs } => {
-            match (largest_constant(lhs), largest_constant(rhs)) {
-                (Some(a), Some(b)) => Some(if a.unsigned_abs() >= b.unsigned_abs() {
-                    a
-                } else {
-                    b
-                }),
-                (a, b) => a.or(b),
-            }
+            coefficient_bound(lhs).saturating_add(coefficient_bound(rhs))
         }
-        Expr::Neg { arg } => largest_constant(arg),
+        Expr::Neg { arg } => coefficient_bound(arg),
+        Expr::Scale { factor, arg } => {
+            u128::from(factor.unsigned_abs()).saturating_mul(coefficient_bound(arg))
+        }
     }
 }
 
@@ -314,9 +313,13 @@ mod tests {
     }
 
     #[test]
-    fn largest_constant_finds_max_magnitude() {
+    fn coefficient_bound_adds_sums_and_multiplies_scales() {
+        // |3| + |-9| = 12
         let e = Expr::sub(Expr::int(3), Expr::neg(Expr::int(-9)));
-        assert_eq!(largest_constant(&e), Some(-9));
+        assert_eq!(coefficient_bound(&e), 12);
+        // 2^40 * 2^40 is past MAX_CONSTANT once multiplied out.
+        let big = Expr::scale(1 << 40, Expr::scale(1 << 40, v("a")));
+        assert!(coefficient_bound(&big) > u128::from(MAX_CONSTANT.unsigned_abs()));
     }
 
     #[test]
@@ -332,5 +335,69 @@ mod tests {
         );
         let m = find_certificate(&premises, &goal).unwrap().unwrap();
         assert_eq!(m, vec![1, 1, 1]);
+    }
+}
+
+#[cfg(test)]
+mod scale_tests {
+    use super::*;
+    use tpt_mathlib_core::Rel;
+
+    fn v(n: &str) -> Expr {
+        Expr::var(n)
+    }
+
+    #[test]
+    fn scaled_goal_within_multiplier_bound_is_proven() {
+        // 2a <= 2c follows from a <= c with multiplier 2.
+        let premises = vec![Prop::new(v("a"), Rel::Le, v("c"))];
+        let goal = Prop::new(Expr::scale(2, v("a")), Rel::Le, Expr::scale(2, v("c")));
+        assert!(solver_entails(&premises, &goal));
+        let certs = prove_goal(&premises, &goal).expect("should be proven");
+        assert_eq!(certs.len(), 1);
+    }
+
+    #[test]
+    fn scaled_goal_needing_multiplier_four_is_proven() {
+        // 4x <= 20 follows from x <= 5 with multiplier 4, the largest in the bound.
+        let premises = vec![Prop::new(v("x"), Rel::Le, Expr::int(5))];
+        let goal = Prop::new(Expr::scale(4, v("x")), Rel::Le, Expr::int(20));
+        assert!(solver_entails(&premises, &goal));
+        assert!(prove_goal(&premises, &goal).is_ok());
+    }
+
+    #[test]
+    fn scaled_goal_past_the_multiplier_bound_reports_the_limit() {
+        // 5x <= 25 needs multiplier 5, past MAX_MULTIPLIER. The solver agrees, so
+        // the failure is the search limit, not a wrong answer.
+        let premises = vec![Prop::new(v("x"), Rel::Le, Expr::int(5))];
+        let goal = Prop::new(Expr::scale(5, v("x")), Rel::Le, Expr::int(25));
+        assert!(solver_entails(&premises, &goal));
+        assert!(matches!(
+            prove_goal(&premises, &goal),
+            Err(ProveError::NoCertificate { .. })
+        ));
+    }
+
+    #[test]
+    fn nested_scales_past_the_coefficient_bound_are_refused() {
+        let premises = vec![Prop::new(v("a"), Rel::Le, v("c"))];
+        let goal = Prop::new(
+            Expr::scale(1 << 40, Expr::scale(1 << 40, v("a"))),
+            Rel::Le,
+            v("c"),
+        );
+        assert!(matches!(
+            prove_goal(&premises, &goal),
+            Err(ProveError::TooLarge { .. })
+        ));
+    }
+
+    #[test]
+    fn zero_scale_is_the_zero_form() {
+        // 0 * a <= 1 is always true; the affine form must have no variable terms.
+        let premises: Vec<Prop> = vec![];
+        let goal = Prop::new(Expr::scale(0, v("a")), Rel::Le, Expr::int(1));
+        assert!(solver_entails(&premises, &goal));
     }
 }

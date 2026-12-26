@@ -56,3 +56,18 @@ fn not_implied_latex_is_rejected() {
         vec![("not_implied".to_string(), false)]
     );
 }
+
+#[test]
+fn lean_export_with_scale_node_is_proven() {
+    // The fixture is the real output of `lake exe tpt-export Scaled scaled_le`.
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/integration/fixtures/scaled_lean_export.json");
+    let src = std::fs::read_to_string(&path).expect("fixture present");
+    let export = tpt_mathlib_core::parse_export(&src).expect("fixture parses");
+    let t = &export.theorems[0];
+    assert_eq!(
+        check_theorem(t).result,
+        Ok(1),
+        "2 * a <= 2 * c from a <= c must be proven"
+    );
+}

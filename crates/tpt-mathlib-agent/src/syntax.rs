@@ -6,12 +6,15 @@
 //! ```text
 //! prop   := expr REL expr
 //! expr   := term (('+' | '-') term)*
-//! term   := '-' term | '(' expr ')' | INT | IDENT
+//! term   := '-' term | INT ('*' | '\\cdot' | '\\times')? term | INT term
+//!         | IDENT ('*' INT)? | '(' expr ')' | INT
 //! REL    := '\le' | '\leq' | '\lt' | '\ge' | '\geq' | '\gt'
 //!         | '<=' | '<' | '>=' | '>' | '==' | '=' | '≤' | '≥' | '<' ...
 //! ```
 //!
-//! Only linear integer arithmetic is accepted, so there is no `*`.
+//! Only linear integer arithmetic is accepted. A constant may multiply a term
+//! (`2a`, `2*a`, `2 \\cdot (a + b)`, `a * 2`); a variable times a variable is
+//! rejected.
 
 use crate::error::AgentError;
 use tpt_mathlib_core::{Expr, Prop, Rel};
@@ -29,6 +32,7 @@ enum Tok {
     Ge,
     Gt,
     Eq,
+    Star,
 }
 
 fn tokenize(src: &str) -> Result<Vec<Tok>, AgentError> {
@@ -64,6 +68,7 @@ fn tokenize(src: &str) -> Result<Vec<Tok>, AgentError> {
             '=' => out.push(Tok::Eq),
             '≤' => out.push(Tok::Le),
             '≥' => out.push(Tok::Ge),
+            '*' => out.push(Tok::Star),
             '\\' => {
                 let start = i + 1;
                 let mut end = start;
@@ -76,6 +81,7 @@ fn tokenize(src: &str) -> Result<Vec<Tok>, AgentError> {
                     "lt" => Tok::Lt,
                     "ge" | "geq" => Tok::Ge,
                     "gt" => Tok::Gt,
+                    "cdot" | "times" => Tok::Star,
                     other => {
                         return Err(AgentError::Unsupported {
                             detail: format!("LaTeX command \\{other}"),
@@ -168,10 +174,31 @@ impl Parser {
                     _ => Err(parse_err("expected ')'")),
                 }
             }
-            Some(Tok::Int(v)) => Ok(Expr::int(v)),
-            Some(Tok::Ident(name)) => Ok(Expr::var(name)),
+            Some(Tok::Int(v)) => match self.peek() {
+                // `2*a` and `2 \cdot a`: the explicit product.
+                Some(Tok::Star) => {
+                    self.bump();
+                    Ok(Expr::scale(v, self.term()?))
+                }
+                // `2a` and `2 (a + 1)`: juxtaposition is the same product.
+                Some(Tok::Ident(_)) | Some(Tok::LParen) => Ok(Expr::scale(v, self.term()?)),
+                _ => Ok(Expr::int(v)),
+            },
+            Some(Tok::Ident(name)) => {
+                if self.peek() == Some(&Tok::Star) {
+                    self.bump();
+                    match self.bump() {
+                        Some(Tok::Int(v)) => Ok(Expr::scale(v, Expr::var(name))),
+                        _ => Err(parse_err(
+                            "only an integer constant may multiply a variable",
+                        )),
+                    }
+                } else {
+                    Ok(Expr::var(name))
+                }
+            }
             Some(Tok::Plus) | Some(Tok::Le) | Some(Tok::Lt) | Some(Tok::Ge) | Some(Tok::Gt)
-            | Some(Tok::Eq) | Some(Tok::RParen) | None => Err(parse_err(
+            | Some(Tok::Eq) | Some(Tok::Star) | Some(Tok::RParen) | None => Err(parse_err(
                 "expected a term (variable, integer, or parenthesised expression)",
             )),
         }

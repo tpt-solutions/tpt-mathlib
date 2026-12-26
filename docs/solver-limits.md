@@ -9,7 +9,7 @@ behaviour sets the limits below. Each limit is enforced in
 | Hypotheses per obligation | 12 | FM elimination can blow up doubly exponentially in the number of variables. |
 | Variables per obligation | 16 | Same reason. |
 | Constant magnitude | 2^40 | Keeps coefficients far inside `i64` in the telos solver. |
-| Certificate multiplier | ±2 | The Farkas search is complete only within this bound. |
+| Certificate multiplier | ±4 | The Farkas search is complete only within this bound. A goal that needs a larger multiplier is reported as `NoCertificate`, even though the solver agrees it is entailed. |
 | Certificate search steps | 2,000,000 | Brute force over multiplier vectors. Exceeding it returns `TooLarge`. |
 
 ## Semantics
@@ -22,7 +22,7 @@ behaviour sets the limits below. Each limit is enforced in
 ## What "no certificate" means
 
 `ProveError::NoCertificate` means the goal is entailed by the solver but no
-witness exists with multipliers in ±2. It does not mean the goal is false.
+witness exists with multipliers in ±4. It does not mean the goal is false.
 `ProveError::NotEntailed` means the solver found the goal is not entailed.
 Both are reported and neither is silently accepted.
 

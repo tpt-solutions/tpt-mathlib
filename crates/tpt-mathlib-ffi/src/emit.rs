@@ -257,5 +257,10 @@ fn expr_tokens(e: &Expr) -> Result<TokenStream, EmitError> {
             let a = expr_tokens(arg)?;
             quote!((-#a))
         }
+        Expr::Scale { factor, arg } => {
+            let lit = Literal::i128_suffixed(i128::from(*factor));
+            let a = expr_tokens(arg)?;
+            quote!((#lit * #a))
+        }
     })
 }

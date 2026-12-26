@@ -27,6 +27,9 @@ pub enum Expr {
     Sub { lhs: Box<Expr>, rhs: Box<Expr> },
     /// `-arg`.
     Neg { arg: Box<Expr> },
+    /// `factor * arg`, where `factor` is an integer constant. Only a constant
+    /// may multiply, so the expression stays linear.
+    Scale { factor: i64, arg: Box<Expr> },
 }
 
 #[allow(clippy::should_implement_trait)] // constructors mirror the enum variants
@@ -57,6 +60,14 @@ impl Expr {
         Expr::Neg { arg: Box::new(arg) }
     }
 
+    /// `factor * arg` for an integer constant `factor`.
+    pub fn scale(factor: i64, arg: Expr) -> Expr {
+        Expr::Scale {
+            factor,
+            arg: Box::new(arg),
+        }
+    }
+
     /// Every variable mentioned in the expression.
     pub fn variables(&self) -> BTreeSet<String> {
         let mut out = BTreeSet::new();
@@ -74,7 +85,7 @@ impl Expr {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }
-            Expr::Neg { arg } => arg.collect_variables(out),
+            Expr::Neg { arg } | Expr::Scale { arg, .. } => arg.collect_variables(out),
         }
     }
 
@@ -87,6 +98,7 @@ impl Expr {
             Expr::Add { lhs, rhs } => lhs.eval(env)?.checked_add(rhs.eval(env)?),
             Expr::Sub { lhs, rhs } => lhs.eval(env)?.checked_sub(rhs.eval(env)?),
             Expr::Neg { arg } => arg.eval(env)?.checked_neg(),
+            Expr::Scale { factor, arg } => factor.checked_mul(arg.eval(env)?),
         }
     }
 
@@ -95,7 +107,7 @@ impl Expr {
         match self {
             Expr::Var { .. } | Expr::Int { .. } => 1,
             Expr::Add { lhs, rhs } | Expr::Sub { lhs, rhs } => 1 + lhs.depth().max(rhs.depth()),
-            Expr::Neg { arg } => 1 + arg.depth(),
+            Expr::Neg { arg } | Expr::Scale { arg, .. } => 1 + arg.depth(),
         }
     }
 }
@@ -108,6 +120,7 @@ impl fmt::Display for Expr {
             Expr::Add { lhs, rhs } => write!(f, "({lhs} + {rhs})"),
             Expr::Sub { lhs, rhs } => write!(f, "({lhs} - {rhs})"),
             Expr::Neg { arg } => write!(f, "(-{arg})"),
+            Expr::Scale { factor, arg } => write!(f, "({factor} * {arg})"),
         }
     }
 }

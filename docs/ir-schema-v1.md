@@ -14,8 +14,8 @@ Any other `schema_version` is rejected with `UnsupportedVersion`.
 
 ## Expressions
 
-Linear integer arithmetic only. There is no multiplication, so every
-expression is linear by construction.
+Linear integer arithmetic only. The only multiplication is by an integer
+constant (`scale`), so every expression is linear by construction.
 
 | `kind` | Fields | Meaning |
 | --- | --- | --- |
@@ -24,6 +24,10 @@ expression is linear by construction.
 | `add` | `lhs`, `rhs` | `lhs + rhs` |
 | `sub` | `lhs`, `rhs` | `lhs - rhs` |
 | `neg` | `arg` | `-arg` |
+| `scale` | `factor` (i64), `arg` | `factor * arg`. Only a constant may multiply. |
+
+`scale` was added to schema version 1 after the first release. Readers that
+predate it reject exports that use it, with an unknown-kind error.
 
 ## Propositions
 
