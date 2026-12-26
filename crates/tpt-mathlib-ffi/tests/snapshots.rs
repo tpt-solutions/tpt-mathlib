@@ -3,7 +3,9 @@
 
 use std::path::PathBuf;
 use tpt_mathlib_core::parse_export;
-use tpt_mathlib_ffi::{emit_checked_wrapper, emit_stub, ContractChecks, WrapperTarget};
+use tpt_mathlib_ffi::{
+    emit_checked_wrapper, emit_exact_checked_wrapper, emit_stub, ContractChecks, WrapperTarget,
+};
 use tpt_mathlib_smt::verify_theorem;
 
 const SPINE: &str = concat!(
@@ -57,6 +59,17 @@ fn checked_wrapper_snapshot() {
     };
     let out = emit_checked_wrapper(&verified_spine(), &target, ContractChecks::FailClosed).unwrap();
     check_snapshot("add_le_add_checked.rs", &out);
+}
+
+#[test]
+fn exact_checked_wrapper_snapshot() {
+    let target = WrapperTarget {
+        path: "super::exact_target::sum_ab".into(),
+        return_type: Some("::tpt_math_exact::BigRational".into()),
+    };
+    let out =
+        emit_exact_checked_wrapper(&verified_spine(), &target, ContractChecks::FailClosed).unwrap();
+    check_snapshot("add_le_add_exact_checked.rs", &out);
 }
 
 #[test]

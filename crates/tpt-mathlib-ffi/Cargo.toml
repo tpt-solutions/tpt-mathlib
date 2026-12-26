@@ -19,3 +19,7 @@ quote = { workspace = true }
 proc-macro2 = { workspace = true }
 syn = { workspace = true }
 prettyplease = { workspace = true }
+
+[dev-dependencies]
+# Exact-rational target for the compile-and-run tests. Sibling tpt-math checkout (../tpt-math).
+tpt-math-exact = { path = "../../../tpt-math/crates/tpt-math-exact" }

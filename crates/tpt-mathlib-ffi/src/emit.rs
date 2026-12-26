@@ -109,13 +109,57 @@ pub fn emit_checked_wrapper(
     target: &WrapperTarget,
     checks: ContractChecks,
 ) -> Result<String, EmitError> {
+    emit_wrapper(v, target, checks, ArgMode::I64)
+}
+
+/// Like [`emit_checked_wrapper`], but the target receives each variable as an
+/// exact `tpt_math_exact::BigRational` instead of an `i64`.
+///
+/// The contract is still checked over the `i64` inputs in `i128`, and each
+/// input is converted to a rational without rounding. The target therefore
+/// computes on the same values the contract was proven about. The generated
+/// code refers to the `tpt_math_exact` crate by path, so the crate must be a
+/// dependency of the project that includes it.
+pub fn emit_exact_checked_wrapper(
+    v: &VerifiedTheorem,
+    target: &WrapperTarget,
+    checks: ContractChecks,
+) -> Result<String, EmitError> {
+    emit_wrapper(v, target, checks, ArgMode::ExactRational)
+}
+
+/// How each theorem variable is passed to the target.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ArgMode {
+    /// The `i64` value, unchanged.
+    I64,
+    /// `tpt_math_exact::BigRational::from_integer(BigInt::from(x))`.
+    ExactRational,
+}
+
+fn emit_wrapper(
+    v: &VerifiedTheorem,
+    target: &WrapperTarget,
+    checks: ContractChecks,
+    mode: ArgMode,
+) -> Result<String, EmitError> {
     let t = v.theorem();
     let params = params_of(v)?;
-    let args: Vec<_> = t
+    let args: Vec<TokenStream> = t
         .variables()
         .iter()
-        .map(|n| ident(n))
-        .collect::<Result<_, _>>()?;
+        .map(|n| {
+            let id = ident(n)?;
+            Ok(match mode {
+                ArgMode::I64 => quote!(#id),
+                ArgMode::ExactRational => quote! {
+                    ::tpt_math_exact::BigRational::from_integer(
+                        ::tpt_math_exact::BigInt::from(#id)
+                    )
+                },
+            })
+        })
+        .collect::<Result<_, EmitError>>()?;
     let name = format_ident!("checked_{}", ident(&t.name)?);
     let target_path: syn::Path =
         syn::parse_str(&target.path).map_err(|_| EmitError::InvalidTarget {

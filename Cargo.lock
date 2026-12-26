@@ -551,6 +551,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
+name = "libm"
+version = "0.2.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -592,12 +598,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-bigint"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
+name = "num-integer"
+version = "0.1.47"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
+ "libm",
 ]
 
 [[package]]
@@ -1241,6 +1267,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
+name = "tpt-math-exact"
+version = "0.2.0"
+dependencies = [
+ "num-bigint",
+ "num-integer",
+ "num-traits",
+ "tpt-math-numeric",
+]
+
+[[package]]
+name = "tpt-math-numeric"
+version = "0.2.0"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "tpt-mathlib-agent"
 version = "0.1.0"
 dependencies = [
@@ -1277,6 +1320,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+ "tpt-math-exact",
+ "tpt-mathlib-core",
+ "tpt-mathlib-smt",
+]
+
+[[package]]
+name = "tpt-mathlib-graph"
+version = "0.1.0"
+dependencies = [
  "tpt-mathlib-core",
  "tpt-mathlib-smt",
 ]
